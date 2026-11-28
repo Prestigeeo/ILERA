@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-11-28T16:08:52.912287+00:00",
+  "environment": {
+    "python_version": "3.14.6",
+    "platform": "macOS-26.3.2-arm64-arm-64bit-Mach-O",
+    "synthetic_only": true
+  },
+  "dataset": {
+    "dataset_name": "ilera_synthetic_diagnostic_eval",
+    "version": "1.0.0",
+    "seed": 20261128,
+    "synthetic_disclaimer": "100% synthetic data generated for ILERA hackathon development and evaluation; not real patient records.",
+    "patient_count": 36,
+    "pair_count": 144,
+    "terminology_case_count": 25,
+    "splits": {
+      "train_patients": 20,
+      "val_patients": 6,
+      "test_patients": 10,
+      "train_pairs": 80,
+      "val_pairs": 24,
+      "test_pairs": 40
+    }
+  },
+  "terminology_experiment": {
+    "total_cases": 25,
+    "exact_canonical_baseline_accuracy": 0.4,
+    "hybrid_normalizer_accuracy": 1.0,
+    "abstention_accuracy": 1.0
+  },
+  "retrieval_experiment_heldout_test_split": {
+    "exact_string_baseline": {
+      "sample_size": 40,
+      "tp": 0,
+      "fp": 0,
+      "fn": 22,
+      "tn": 18,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hard_negative_false_match_rate": 0.0,
+      "p50_latency_ms": 0.001,
+      "p95_latency_ms": 0.003,
+      "failures": [
+        "FN:pair_syn_0105:alias_match",
+        "FN:pair_syn_0109:alias_match",
+        "FN:pair_syn_0110:alias_match",
+        "FN:pair_syn_0111:alias_match",
+        "FN:pair_syn_0113:alias_match",
+        "FN:pair_syn_0114:alias_match",
+        "FN:pair_syn_0116:unverified_source",
+        "FN:pair_syn_0119:alias_match",
+        "FN:pair_syn_0120:unverified_source",
+        "FN:pair_syn_0121:alias_match",
+        "FN:pair_syn_0122:alias_match",
+        "FN:pair_syn_0124:alias_match",
+        "FN:pair_syn_0126:alias_match",
+        "FN:pair_syn_0130:alias_match",
+        "FN:pair_syn_0133:alias_match",
+        "FN:pair_syn_0134:alias_match",
+        "FN:pair_syn_0135:alias_match",
+        "FN:pair_syn_0139:alias_match",
+        "FN:pair_syn_0140:alias_match",
+        "FN:pair_syn_0141:alias_match",
+        "FN:pair_syn_0143:alias_match",
+        "FN:pair_syn_0144:alias_match"
+      ]
+    },
+    "normalized_with_compatibility": {
+      "sample_size": 40,
+      "tp": 22,
+      "fp": 0,
+      "fn": 0,
+      "tn": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "hard_negative_false_match_rate": 0.0,
+      "p50_latency_ms": 0.017,
+      "p95_latency_ms": 0.057,
+      "failures": []
+    },
+    "hybrid_semantic_with_compatibility": {
+      "sample_size": 40,
+      "tp": 22,
+      "fp": 0,
+      "fn": 0,
+      "tn": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "hard_negative_false_match_rate": 0.0,
+      "p50_latency_ms": 0.016,
+      "p95_latency_ms": 0.035,
+      "failures": []
+    }
+  },
+  "document_extraction_smoke": {
+    "observations_extracted": 2,
+    "prompt_injection_detected": true,
+    "all_unverified": true
+  },
+  "patient_summary_grounding": {
+    "deterministic_mode": "deterministic_template",
+    "validated_mock_mode": "grounded_narrative_validated",
+    "hallucination_rejected_to_fallback": true
+  },
+  "impact_verification": {
+    "avoided_counted_once": true,
+    "idempotent_replay_detected": true,
+    "co2e_avoided_grams": 116.0,
+    "waste_mass_classification": "Unavailable"
+  }
+}

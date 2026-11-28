@@ -1,0 +1,170 @@
+{
+  "version": "ilera-impact-coeff-v1.0",
+  "verification_status": "literature_lca_plus_synthetic_nigeria_proxies",
+  "admin_minutes_saved_per_card_checkin": {
+    "value": null,
+    "classification": "Unavailable",
+    "note": "Reported only from controlled scripted check-in timing experiments; not assumed as a constant."
+  },
+  "lifecycle_caveats": [
+    "Gross avoided test metrics do not subtract physical card manufacturing or digital/server electricity footprint.",
+    "Carbon footprint coefficients from McAlister et al. (2020, Medical Journal of Australia) were measured in Australian laboratories and are labeled Estimated.",
+    "Test fees in Nigerian Naira (NGN) are synthetic hackathon proxy prices unless supplied directly by the facility fee schedule.",
+    "Per-test incremental electricity (kWh) and exact waste mass (g) are reported Unavailable where unmeasured."
+  ],
+  "coefficients": {
+    "ILERA_CBC": {
+      "co2e_grams": 116.0,
+      "co2e_lower_grams": 101.0,
+      "co2e_upper_grams": 135.0,
+      "co2e_source": "McAlister et al. (2020) MJA LCA of Full Blood Examination (63% from phlebotomy consumables)",
+      "consumables_count": 1,
+      "consumables_unit": "phlebotomy_collection_set_estimate",
+      "consumables_source": "McAlister et al. (2020): PET tube, needle, swab, gloves, specimen bag (assumes standalone draw avoided)",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 4500.0
+    },
+    "ILERA_BMP": {
+      "co2e_grams": 99.0,
+      "co2e_lower_grams": 84.0,
+      "co2e_upper_grams": 116.0,
+      "co2e_source": "McAlister et al. (2020) MJA LCA of Urea & Electrolytes panel",
+      "consumables_count": 1,
+      "consumables_unit": "phlebotomy_collection_set_estimate",
+      "consumables_source": "McAlister et al. (2020) U&E phlebotomy consumables (assumes standalone draw avoided)",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 8000.0
+    },
+    "ILERA_PT_INR": {
+      "co2e_grams": 82.0,
+      "co2e_lower_grams": 69.0,
+      "co2e_upper_grams": 98.0,
+      "co2e_source": "McAlister et al. (2020) MJA LCA of Coagulation profile",
+      "consumables_count": 1,
+      "consumables_unit": "phlebotomy_collection_set_estimate",
+      "consumables_source": "McAlister et al. (2020) coagulation phlebotomy consumables",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 6500.0
+    },
+    "ILERA_FBG": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "phlebotomy_collection_set_estimate",
+      "consumables_source": "Estimated single specimen collection set when standalone fasting venipuncture is avoided",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 2500.0
+    },
+    "ILERA_RBG": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "lancet_or_venipuncture_set_estimate",
+      "consumables_source": "Estimated single blood glucose collection consumable set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 2000.0
+    },
+    "ILERA_HBA1C": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "edta_collection_set_estimate",
+      "consumables_source": "Estimated EDTA collection set + assay cartridge",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 9500.0
+    },
+    "ILERA_CREAT_SERUM": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "serum_collection_set_estimate",
+      "consumables_source": "Estimated serum collection set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 3500.0
+    },
+    "ILERA_CREAT_URINE": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "urine_specimen_container",
+      "consumables_source": "Estimated sterile urine collection container",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 3500.0
+    },
+    "ILERA_BILI_TOTAL": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "serum_collection_set_estimate",
+      "consumables_source": "Estimated serum collection set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 3500.0
+    },
+    "ILERA_BILI_DIRECT": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "serum_collection_set_estimate",
+      "consumables_source": "Estimated serum collection set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 3500.0
+    },
+    "ILERA_MALARIA_MICRO": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "microscopy_slide_lancet_stain_set",
+      "consumables_source": "Estimated glass slide, lancet, swab, Giemsa stain prep",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 2000.0
+    },
+    "ILERA_HBSAG": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "rapid_test_cassette_or_serology_set",
+      "consumables_source": "Estimated immunoassay test strip/cassette + collection consumable",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 3000.0
+    },
+    "ILERA_URINALYSIS": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "urine_container_and_dipstick",
+      "consumables_source": "Estimated specimen container and reagent dipstick",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 2500.0
+    },
+    "ILERA_LIPID_PANEL": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "serum_collection_set_estimate",
+      "consumables_source": "Estimated serum collection set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 10000.0
+    },
+    "ILERA_ALT": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "serum_collection_set_estimate",
+      "consumables_source": "Estimated serum collection set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 3500.0
+    },
+    "ILERA_PCV": {
+      "co2e_grams": null,
+      "consumables_count": 1,
+      "consumables_unit": "capillary_tube_lancet_set",
+      "consumables_source": "Estimated capillary tube and lancet set",
+      "waste_mass_grams": null,
+      "electricity_kwh": null,
+      "proxy_price_ngn": 1500.0
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "file": "synthetic_eval_dataset.json",
+  "sha256": "8593156c911d92cb9c6f9ad138255dae30b92af887787215685e5c746efac47e",
+  "seed": 20261128,
+  "patient_count": 36,
+  "pair_count": 144,
+  "generated_at": "2026-11-28T12:00:00+00:00"
+}

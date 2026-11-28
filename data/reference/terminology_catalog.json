@@ -1,0 +1,332 @@
+{
+  "version": "ilera-loinc-subset-v1.0",
+  "license_notice": "LOINC codes and UCUM units are copyrighted by Regenstrief Institute, Inc. and the UCUM Organization. Used here as a minimal reference subset for interoperability research.",
+  "ambiguous_shorthands": {
+    "bs": ["ILERA_FBG", "ILERA_RBG", "ILERA_MALARIA_MICRO"],
+    "blood sugar": ["ILERA_FBG", "ILERA_RBG"],
+    "glucose": ["ILERA_FBG", "ILERA_RBG"],
+    "glu": ["ILERA_FBG", "ILERA_RBG"],
+    "bilirubin": ["ILERA_BILI_TOTAL", "ILERA_BILI_DIRECT"],
+    "bili": ["ILERA_BILI_TOTAL", "ILERA_BILI_DIRECT"],
+    "creatinine": ["ILERA_CREAT_SERUM", "ILERA_CREAT_URINE"],
+    "creat": ["ILERA_CREAT_SERUM", "ILERA_CREAT_URINE"]
+  },
+  "concepts": [
+    {
+      "concept_id": "ILERA_CBC",
+      "canonical_name": "Complete Blood Count",
+      "terminology_system": "LOINC",
+      "terminology_code": "58410-2",
+      "diagnostic_category": "hematology",
+      "analyte_family": "complete_blood_count",
+      "specimen_group": "whole_blood",
+      "timing_or_subtype": "panel",
+      "default_ucum_unit": "g/dL",
+      "aliases": [
+        "complete blood count",
+        "full blood count",
+        "fbc",
+        "cbc",
+        "full blood examination",
+        "fbe",
+        "hemogram",
+        "fbc with differential",
+        "cbc panel"
+      ],
+      "hard_distinct_from": ["ILERA_PCV"]
+    },
+    {
+      "concept_id": "ILERA_PCV",
+      "canonical_name": "Hematocrit (Packed Cell Volume)",
+      "terminology_system": "LOINC",
+      "terminology_code": "4544-3",
+      "diagnostic_category": "hematology",
+      "analyte_family": "hematocrit",
+      "specimen_group": "whole_blood",
+      "timing_or_subtype": "single_analyte",
+      "default_ucum_unit": "%",
+      "aliases": [
+        "hematocrit",
+        "haematocrit",
+        "hct",
+        "packed cell volume",
+        "pcv"
+      ],
+      "hard_distinct_from": ["ILERA_CBC"]
+    },
+    {
+      "concept_id": "ILERA_FBG",
+      "canonical_name": "Fasting Blood Glucose",
+      "terminology_system": "LOINC",
+      "terminology_code": "1558-6",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "glucose",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "fasting",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "fasting blood glucose",
+        "fasting plasma glucose",
+        "fasting blood sugar",
+        "fbs",
+        "fpg",
+        "fbg"
+      ],
+      "hard_distinct_from": ["ILERA_RBG", "ILERA_HBA1C"]
+    },
+    {
+      "concept_id": "ILERA_RBG",
+      "canonical_name": "Random Blood Glucose",
+      "terminology_system": "LOINC",
+      "terminology_code": "2345-7",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "glucose",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "random",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "random blood glucose",
+        "random plasma glucose",
+        "random blood sugar",
+        "rbs",
+        "rbg",
+        "serum glucose"
+      ],
+      "hard_distinct_from": ["ILERA_FBG", "ILERA_HBA1C"]
+    },
+    {
+      "concept_id": "ILERA_HBA1C",
+      "canonical_name": "Hemoglobin A1c",
+      "terminology_system": "LOINC",
+      "terminology_code": "4548-4",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "glycated_hemoglobin",
+      "specimen_group": "whole_blood",
+      "timing_or_subtype": "long_term_glycemic",
+      "default_ucum_unit": "%",
+      "aliases": [
+        "hemoglobin a1c",
+        "haemoglobin a1c",
+        "hba1c",
+        "glycated hemoglobin",
+        "glycosylated hemoglobin",
+        "a1c"
+      ],
+      "hard_distinct_from": ["ILERA_FBG", "ILERA_RBG"]
+    },
+    {
+      "concept_id": "ILERA_CREAT_SERUM",
+      "canonical_name": "Serum Creatinine",
+      "terminology_system": "LOINC",
+      "terminology_code": "2160-0",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "creatinine",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "blood",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "serum creatinine",
+        "plasma creatinine",
+        "blood creatinine",
+        "s creatinine",
+        "creatinine serum"
+      ],
+      "hard_distinct_from": ["ILERA_CREAT_URINE"]
+    },
+    {
+      "concept_id": "ILERA_CREAT_URINE",
+      "canonical_name": "Urine Creatinine",
+      "terminology_system": "LOINC",
+      "terminology_code": "2161-8",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "creatinine",
+      "specimen_group": "urine",
+      "timing_or_subtype": "urine",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "urine creatinine",
+        "urinary creatinine",
+        "u creatinine",
+        "creatinine urine"
+      ],
+      "hard_distinct_from": ["ILERA_CREAT_SERUM"]
+    },
+    {
+      "concept_id": "ILERA_BILI_TOTAL",
+      "canonical_name": "Total Bilirubin",
+      "terminology_system": "LOINC",
+      "terminology_code": "1975-2",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "bilirubin",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "total",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "total bilirubin",
+        "serum total bilirubin",
+        "t bili",
+        "tbil",
+        "bilirubin total"
+      ],
+      "hard_distinct_from": ["ILERA_BILI_DIRECT"]
+    },
+    {
+      "concept_id": "ILERA_BILI_DIRECT",
+      "canonical_name": "Direct Bilirubin",
+      "terminology_system": "LOINC",
+      "terminology_code": "1968-7",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "bilirubin",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "direct_conjugated",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "direct bilirubin",
+        "conjugated bilirubin",
+        "d bili",
+        "dbil",
+        "bilirubin direct"
+      ],
+      "hard_distinct_from": ["ILERA_BILI_TOTAL"]
+    },
+    {
+      "concept_id": "ILERA_MALARIA_MICRO",
+      "canonical_name": "Malaria Parasite Microscopy",
+      "terminology_system": "LOINC",
+      "terminology_code": "51587-4",
+      "diagnostic_category": "microbiology",
+      "analyte_family": "plasmodium_microscopy",
+      "specimen_group": "whole_blood",
+      "timing_or_subtype": "light_microscopy",
+      "default_ucum_unit": null,
+      "aliases": [
+        "malaria parasite microscopy",
+        "malaria parasite test",
+        "malaria microscopy",
+        "mp",
+        "mp test",
+        "mps",
+        "thick and thin blood film for malaria",
+        "malaria blood smear",
+        "plasmodium microscopy"
+      ],
+      "hard_distinct_from": ["ILERA_CBC"]
+    },
+    {
+      "concept_id": "ILERA_HBSAG",
+      "canonical_name": "Hepatitis B Surface Antigen",
+      "terminology_system": "LOINC",
+      "terminology_code": "5195-3",
+      "diagnostic_category": "immunology",
+      "analyte_family": "hbsag",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "serology",
+      "default_ucum_unit": null,
+      "aliases": [
+        "hepatitis b surface antigen",
+        "hbsag",
+        "hep b surface antigen",
+        "hepatitis b screening",
+        "hbsag screening"
+      ],
+      "hard_distinct_from": []
+    },
+    {
+      "concept_id": "ILERA_URINALYSIS",
+      "canonical_name": "Urinalysis Complete Panel",
+      "terminology_system": "LOINC",
+      "terminology_code": "24356-8",
+      "diagnostic_category": "urinalysis",
+      "analyte_family": "urinalysis",
+      "specimen_group": "urine",
+      "timing_or_subtype": "panel",
+      "default_ucum_unit": null,
+      "aliases": [
+        "urinalysis",
+        "urinalysis complete panel",
+        "urine r/e",
+        "urine routine examination",
+        "urine microscopy and chemistry",
+        "urine dipstick and microscopy"
+      ],
+      "hard_distinct_from": ["ILERA_CREAT_URINE"]
+    },
+    {
+      "concept_id": "ILERA_LIPID_PANEL",
+      "canonical_name": "Lipid Panel",
+      "terminology_system": "LOINC",
+      "terminology_code": "57698-3",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "lipids",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "panel",
+      "default_ucum_unit": "mg/dL",
+      "aliases": [
+        "lipid panel",
+        "lipid profile",
+        "fasting lipid profile",
+        "flp",
+        "cholesterol panel"
+      ],
+      "hard_distinct_from": []
+    },
+    {
+      "concept_id": "ILERA_ALT",
+      "canonical_name": "Alanine Aminotransferase (ALT)",
+      "terminology_system": "LOINC",
+      "terminology_code": "1742-6",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "alt",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "enzyme",
+      "default_ucum_unit": "U/L",
+      "aliases": [
+        "alanine aminotransferase",
+        "alt",
+        "sgpt",
+        "serum glutamic pyruvic transaminase"
+      ],
+      "hard_distinct_from": []
+    },
+    {
+      "concept_id": "ILERA_BMP",
+      "canonical_name": "Electrolytes, Urea and Creatinine (BMP)",
+      "terminology_system": "LOINC",
+      "terminology_code": "24320-4",
+      "diagnostic_category": "clinical_chemistry",
+      "analyte_family": "basic_metabolic_panel",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "panel",
+      "default_ucum_unit": "mmol/L",
+      "aliases": [
+        "basic metabolic panel",
+        "bmp",
+        "e/u/cr",
+        "eucr",
+        "electrolytes urea and creatinine",
+        "urea and electrolytes",
+        "u&e"
+      ],
+      "hard_distinct_from": ["ILERA_CREAT_URINE"]
+    },
+    {
+      "concept_id": "ILERA_PT_INR",
+      "canonical_name": "Prothrombin Time (PT/INR)",
+      "terminology_system": "LOINC",
+      "terminology_code": "5902-2",
+      "diagnostic_category": "coagulation",
+      "analyte_family": "coagulation_pt",
+      "specimen_group": "serum_or_plasma",
+      "timing_or_subtype": "coagulation",
+      "default_ucum_unit": "s",
+      "aliases": [
+        "prothrombin time",
+        "pt",
+        "pt/inr",
+        "coagulation profile",
+        "clotting profile"
+      ],
+      "hard_distinct_from": []
+    }
+  ]
+}

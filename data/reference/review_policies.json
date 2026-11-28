@@ -1,0 +1,49 @@
+{
+  "version": "ilera-policy-v1.0",
+  "approval_state": "synthetic_demo_only_not_clinically_approved",
+  "reviewer": "Pending qualified clinical review before production use",
+  "effective_date": "2026-11-28",
+  "note": "Demo retrieval policy does NOT assert universal clinical validity windows; it flags age and missing clinical indication for human clinician review.",
+  "policies": [
+    {
+      "policy_id": "POL_HEMATOLOGY_DEMO_01",
+      "applicable_category": "hematology",
+      "exclude_record_statuses": ["cancelled", "entered-in-error", "superseded"],
+      "allow_unverified_as_verified": false,
+      "reference_recency_notice_days": 14,
+      "evidence_source": "Synthetic demo policy; requires clinician evaluation of acute bleeding, infection, or transfusion changes."
+    },
+    {
+      "policy_id": "POL_CHEM_DEMO_01",
+      "applicable_category": "clinical_chemistry",
+      "exclude_record_statuses": ["cancelled", "entered-in-error", "superseded"],
+      "allow_unverified_as_verified": false,
+      "reference_recency_notice_days": 30,
+      "evidence_source": "Synthetic demo policy; requires clinician evaluation of acute metabolic shifts or fasting status."
+    },
+    {
+      "policy_id": "POL_MICRO_DEMO_01",
+      "applicable_category": "microbiology",
+      "exclude_record_statuses": ["cancelled", "entered-in-error", "superseded"],
+      "allow_unverified_as_verified": false,
+      "reference_recency_notice_days": 3,
+      "evidence_source": "Synthetic demo policy; acute infectious status changes rapidly—surface historical record for context only."
+    },
+    {
+      "policy_id": "POL_IMMUNO_DEMO_01",
+      "applicable_category": "immunology",
+      "exclude_record_statuses": ["cancelled", "entered-in-error", "superseded"],
+      "allow_unverified_as_verified": false,
+      "reference_recency_notice_days": 90,
+      "evidence_source": "Synthetic demo policy; serology may require confirmatory repeat depending on window period."
+    },
+    {
+      "policy_id": "POL_DEFAULT_DEMO_01",
+      "applicable_category": "default",
+      "exclude_record_statuses": ["cancelled", "entered-in-error", "superseded"],
+      "allow_unverified_as_verified": false,
+      "reference_recency_notice_days": 14,
+      "evidence_source": "Conservative fallback retrieval policy without clinical reuse assertion."
+    }
+  ]
+}

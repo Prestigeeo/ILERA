@@ -1,0 +1,2612 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ILERA Intelligence Service",
+    "description": "Clinical standardization, explainable historical diagnostic matching, deterministic SDG 12 impact accounting, secure document extraction, and evidence-grounded patient summaries. Synthetic/staging build.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "operations"
+        ],
+        "summary": "Health Live",
+        "description": "Liveness probe indicating process responsiveness.",
+        "operationId": "health_live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "operations"
+        ],
+        "summary": "Health Ready",
+        "description": "Readiness probe verifying reference catalogs are present.",
+        "operationId": "health_ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": [
+          "operations"
+        ],
+        "summary": "Get Metrics",
+        "description": "Expose Prometheus-compatible operational counters and latency sums.",
+        "operationId": "get_metrics_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/terminology/normalize": {
+      "post": {
+        "tags": [
+          "terminology"
+        ],
+        "summary": "Normalize Terminology",
+        "description": "Normalize clinical test name and optional measurement into LOINC/UCUM concepts.",
+        "operationId": "normalize_terminology_api_v1_terminology_normalize_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TerminologyNormalizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminologyNormalizeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/match": {
+      "post": {
+        "tags": [
+          "diagnostics"
+        ],
+        "summary": "Match Diagnostic History",
+        "description": "Retrieve and rank explainable historical diagnostic candidates within authorized scope.",
+        "operationId": "match_diagnostic_history_api_v1_diagnostics_match_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiagnosticMatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticMatchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/impact/calculate": {
+      "post": {
+        "tags": [
+          "impact"
+        ],
+        "summary": "Calculate Single Impact",
+        "description": "Idempotently record a clinician review decision and calculate resource impact.",
+        "operationId": "calculate_single_impact_api_v1_impact_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactDecisionEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactSingleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/impact/aggregate": {
+      "post": {
+        "tags": [
+          "impact"
+        ],
+        "summary": "Aggregate Impact Post",
+        "description": "Aggregate sustainability and clinical review metrics for authorized facility/period.",
+        "operationId": "aggregate_impact_post_api_v1_impact_aggregate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactAggregateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAggregateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "impact"
+        ],
+        "summary": "Aggregate Impact Get",
+        "description": "GET variant of aggregated sustainability impact metrics.",
+        "operationId": "aggregate_impact_get_api_v1_impact_aggregate_get",
+        "parameters": [
+          {
+            "name": "facility_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility Ref"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAggregateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/extract": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Extract Document",
+        "description": "Extract structured unverified diagnostic fields with provenance from uploaded document.",
+        "operationId": "extract_document_api_v1_documents_extract_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_extract_document_api_v1_documents_extract_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/summary": {
+      "post": {
+        "tags": [
+          "patient-summary"
+        ],
+        "summary": "Build Patient Summary",
+        "description": "Generate IPS-inspired evidence-grounded summary strictly from authorized patient records.",
+        "operationId": "build_patient_summary_api_v1_patients_summary_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientSummaryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_extract_document_api_v1_documents_extract_post": {
+        "properties": {
+          "patient_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Patient Ref"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_ref",
+          "file"
+        ],
+        "title": "Body_extract_document_api_v1_documents_extract_post"
+      },
+      "CandidateMatch": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "normalized_test_name": {
+            "type": "string",
+            "title": "Normalized Test Name"
+          },
+          "original_test_name": {
+            "type": "string",
+            "title": "Original Test Name"
+          },
+          "terminology_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology Code"
+          },
+          "terminology_system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology System"
+          },
+          "source_facility_id": {
+            "type": "string",
+            "title": "Source Facility Id"
+          },
+          "source_facility_name": {
+            "type": "string",
+            "title": "Source Facility Name"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued At"
+          },
+          "age_days": {
+            "type": "number",
+            "title": "Age Days"
+          },
+          "result_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Value"
+          },
+          "result_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Unit"
+          },
+          "reference_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Range"
+          },
+          "specimen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specimen"
+          },
+          "methodology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methodology"
+          },
+          "record_status": {
+            "type": "string",
+            "enum": [
+              "final",
+              "preliminary",
+              "amended",
+              "cancelled",
+              "entered-in-error",
+              "superseded"
+            ],
+            "title": "Record Status"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "preliminary",
+              "amended"
+            ],
+            "title": "Verification Status"
+          },
+          "matching_method": {
+            "type": "string",
+            "title": "Matching Method"
+          },
+          "matching_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Matching Score"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "normalized_test_name",
+          "original_test_name",
+          "source_facility_id",
+          "source_facility_name",
+          "issued_at",
+          "age_days",
+          "record_status",
+          "verification_status",
+          "matching_method",
+          "matching_score",
+          "reasons",
+          "limitations",
+          "evidence_refs"
+        ],
+        "title": "CandidateMatch",
+        "description": "Explainable historical diagnostic candidate."
+      },
+      "ClassifiedMetricValue": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "Observed",
+              "Estimated",
+              "Simulated",
+              "Unavailable"
+            ],
+            "title": "Classification"
+          },
+          "source_or_note": {
+            "type": "string",
+            "title": "Source Or Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "unit",
+          "classification",
+          "source_or_note"
+        ],
+        "title": "ClassifiedMetricValue",
+        "description": "Numeric or unavailable metric tagged with explicit evidence classification."
+      },
+      "ClinicalSummaryItem": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "chronic_condition",
+              "allergy",
+              "current_medication",
+              "previous_medication",
+              "diagnostic_result",
+              "imaging_finding",
+              "encounter",
+              "procedure",
+              "immunization",
+              "clinical_observation"
+            ],
+            "title": "Category"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement"
+          },
+          "recorded_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Date"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "preliminary",
+              "amended"
+            ],
+            "title": "Verification Status",
+            "default": "verified"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Evidence Refs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "statement",
+          "evidence_refs"
+        ],
+        "title": "ClinicalSummaryItem",
+        "description": "Single factual item in a patient summary backed by record provenance."
+      },
+      "DiagnosticMatchRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Patient Ref"
+          },
+          "encounter_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Encounter Ref"
+          },
+          "facility_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Ref"
+          },
+          "requested_test": {
+            "$ref": "#/components/schemas/ProposedTestInput"
+          },
+          "request_timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Timestamp"
+          },
+          "authorized_records": {
+            "items": {
+              "$ref": "#/components/schemas/DiagnosticRecordInput"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Authorized Records"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "patient_ref",
+          "encounter_ref",
+          "requested_test"
+        ],
+        "title": "DiagnosticMatchRequest",
+        "description": "Request to match a proposed diagnostic test against authorized patient records."
+      },
+      "DiagnosticMatchResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "title": "Patient Ref"
+          },
+          "encounter_ref": {
+            "type": "string",
+            "title": "Encounter Ref"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "POTENTIAL_HISTORICAL_MATCH",
+              "REVIEW_REQUIRED",
+              "INSUFFICIENT_CONTEXT",
+              "NO_MATCH_IN_AUTHORIZED_RECORDS",
+              "UNVERIFIED_RECORD_AVAILABLE",
+              "SERVICE_UNAVAILABLE"
+            ],
+            "title": "Status"
+          },
+          "normalized_requested_test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Requested Test"
+          },
+          "requested_terminology_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested Terminology Code"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateMatch"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "excluded_records": {
+            "items": {
+              "$ref": "#/components/schemas/ExcludedCandidateNote"
+            },
+            "type": "array",
+            "title": "Excluded Records"
+          },
+          "clinical_review_required": {
+            "type": "boolean",
+            "const": true,
+            "title": "Clinical Review Required",
+            "default": true
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "patient_ref",
+          "encounter_ref",
+          "status",
+          "model_version",
+          "policy_version",
+          "explanation"
+        ],
+        "title": "DiagnosticMatchResponse",
+        "description": "Response containing candidate historical diagnostic records and safety metadata."
+      },
+      "DiagnosticRecordInput": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Record Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Patient Ref"
+          },
+          "encounter_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Ref"
+          },
+          "source_facility_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source Facility Id"
+          },
+          "source_facility_name": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Source Facility Name"
+          },
+          "test_name": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Test Name"
+          },
+          "terminology_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology Code"
+          },
+          "terminology_system": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology System"
+          },
+          "diagnostic_category": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Diagnostic Category",
+            "default": "laboratory"
+          },
+          "specimen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specimen"
+          },
+          "methodology": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methodology"
+          },
+          "result_value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Value"
+          },
+          "result_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Unit"
+          },
+          "reference_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Range"
+          },
+          "collected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected At"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued At"
+          },
+          "record_status": {
+            "type": "string",
+            "enum": [
+              "final",
+              "preliminary",
+              "amended",
+              "cancelled",
+              "entered-in-error",
+              "superseded"
+            ],
+            "title": "Record Status",
+            "default": "final"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "preliminary",
+              "amended"
+            ],
+            "title": "Verification Status",
+            "default": "verified"
+          },
+          "clinical_indication": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinical Indication"
+          },
+          "provenance_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance Ref"
+          },
+          "superseded_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "patient_ref",
+          "source_facility_id",
+          "source_facility_name",
+          "test_name",
+          "issued_at"
+        ],
+        "title": "DiagnosticRecordInput",
+        "description": "Authorized historical diagnostic record supplied by core backend (FHIR-inspired)."
+      },
+      "DocumentExtractionResponse": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "title": "Patient Ref"
+          },
+          "document_fingerprint_sha256": {
+            "type": "string",
+            "title": "Document Fingerprint Sha256"
+          },
+          "duplicate_ingestion_detected": {
+            "type": "boolean",
+            "title": "Duplicate Ingestion Detected",
+            "default": false
+          },
+          "document_category": {
+            "type": "string",
+            "title": "Document Category"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count"
+          },
+          "prompt_injection_detected": {
+            "type": "boolean",
+            "title": "Prompt Injection Detected",
+            "default": false
+          },
+          "security_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Security Warnings"
+          },
+          "extracted_facility_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extracted Facility Name"
+          },
+          "extracted_patient_name_untrusted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extracted Patient Name Untrusted"
+          },
+          "patient_identity_note": {
+            "type": "string",
+            "title": "Patient Identity Note",
+            "default": "Extracted patient name is untrusted metadata and never establishes patient identity."
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedObservationField"
+            },
+            "type": "array",
+            "title": "Observations"
+          },
+          "flagged_incomplete_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flagged Incomplete Fields"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "preliminary",
+              "amended"
+            ],
+            "title": "Verification Status",
+            "default": "unverified"
+          },
+          "requires_human_verification": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requires Human Verification",
+            "default": true
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "patient_ref",
+          "document_fingerprint_sha256",
+          "document_category",
+          "mime_type",
+          "page_count"
+        ],
+        "title": "DocumentExtractionResponse",
+        "description": "Response from Module A secure medical document extraction."
+      },
+      "EvidenceReference": {
+        "properties": {
+          "source_document_id": {
+            "type": "string",
+            "title": "Source Document Id"
+          },
+          "document_fingerprint_sha256": {
+            "type": "string",
+            "title": "Document Fingerprint Sha256"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "text_span": {
+            "type": "string",
+            "title": "Text Span"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "extraction_method": {
+            "type": "string",
+            "title": "Extraction Method"
+          },
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "extracted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Extracted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_document_id",
+          "document_fingerprint_sha256",
+          "page",
+          "text_span",
+          "extraction_method",
+          "parser_version",
+          "extracted_at"
+        ],
+        "title": "EvidenceReference",
+        "description": "Traceable provenance pointer for every extracted clinical field."
+      },
+      "ExcludedCandidateNote": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "exclusion_reason": {
+            "type": "string",
+            "title": "Exclusion Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "test_name",
+          "exclusion_reason"
+        ],
+        "title": "ExcludedCandidateNote",
+        "description": "Record excluded due to clinical incompatibility, status, or missing scope."
+      },
+      "ExtractedObservationField": {
+        "properties": {
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "normalized_test_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Test Name"
+          },
+          "terminology_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology Code"
+          },
+          "result_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Value"
+          },
+          "result_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Unit"
+          },
+          "reference_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Range"
+          },
+          "specimen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specimen"
+          },
+          "sample_collection_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Collection Date"
+          },
+          "report_issue_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Issue Date"
+          },
+          "extraction_quality": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Extraction Quality"
+          },
+          "uncertain": {
+            "type": "boolean",
+            "title": "Uncertain",
+            "default": false
+          },
+          "verification_status": {
+            "type": "string",
+            "const": "unverified",
+            "title": "Verification Status",
+            "default": "unverified"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceReference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test_name",
+          "extraction_quality",
+          "evidence"
+        ],
+        "title": "ExtractedObservationField",
+        "description": "Structured diagnostic row extracted from an untrusted medical document."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthStatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ready",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "synthetic_only": {
+            "type": "boolean",
+            "title": "Synthetic Only"
+          },
+          "terminology_version": {
+            "type": "string",
+            "title": "Terminology Version"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version"
+          },
+          "coefficient_version": {
+            "type": "string",
+            "title": "Coefficient Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "synthetic_only",
+          "terminology_version",
+          "policy_version",
+          "coefficient_version"
+        ],
+        "title": "HealthStatusResponse",
+        "description": "Health and readiness check response."
+      },
+      "ImpactAggregateRequest": {
+        "properties": {
+          "facility_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Ref"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          }
+        },
+        "type": "object",
+        "title": "ImpactAggregateRequest",
+        "description": "Filter criteria for aggregating recorded impact metrics."
+      },
+      "ImpactAggregateResponse": {
+        "properties": {
+          "facility_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Ref"
+          },
+          "total_decision_events": {
+            "type": "integer",
+            "title": "Total Decision Events"
+          },
+          "avoided_repeat_tests": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "clinically_necessary_repeats": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "deferred_or_rejected_reviews": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_gross_patient_savings_ngn": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_co2e_avoided_grams": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_consumables_avoided": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_waste_mass_avoided_grams": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_electricity_avoided_kwh": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_admin_minutes_saved": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "coefficient_version": {
+            "type": "string",
+            "title": "Coefficient Version"
+          },
+          "lifecycle_caveats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lifecycle Caveats"
+          },
+          "source_event_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Event Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_decision_events",
+          "avoided_repeat_tests",
+          "clinically_necessary_repeats",
+          "deferred_or_rejected_reviews",
+          "estimated_gross_patient_savings_ngn",
+          "estimated_co2e_avoided_grams",
+          "estimated_consumables_avoided",
+          "estimated_waste_mass_avoided_grams",
+          "estimated_electricity_avoided_kwh",
+          "estimated_admin_minutes_saved",
+          "coefficient_version",
+          "lifecycle_caveats",
+          "source_event_ids"
+        ],
+        "title": "ImpactAggregateResponse",
+        "description": "Aggregated sustainability and operational efficiency report."
+      },
+      "ImpactDecisionEvent": {
+        "properties": {
+          "decision_event_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Decision Event Id"
+          },
+          "encounter_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Encounter Ref"
+          },
+          "order_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Order Ref"
+          },
+          "facility_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Facility Ref"
+          },
+          "clinician_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clinician Ref"
+          },
+          "test_name": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Test Name"
+          },
+          "test_category": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Test Category",
+            "default": "laboratory"
+          },
+          "canonical_concept_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Concept Id"
+          },
+          "reviewed_record_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Record Ref"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "REUSED_PRIOR_RESULT",
+              "REPEAT_CLINICALLY_NECESSARY",
+              "DEFERRED",
+              "REJECTED_PRIOR_RESULT"
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "otherwise_planned": {
+            "type": "boolean",
+            "title": "Otherwise Planned",
+            "default": false
+          },
+          "repeat_order_performed": {
+            "type": "boolean",
+            "title": "Repeat Order Performed",
+            "default": true
+          },
+          "decision_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decision Timestamp"
+          },
+          "unit_price_ngn": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Ngn"
+          },
+          "price_is_proxy": {
+            "type": "boolean",
+            "title": "Price Is Proxy",
+            "default": true
+          },
+          "is_reversal": {
+            "type": "boolean",
+            "title": "Is Reversal",
+            "default": false
+          },
+          "reverses_event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverses Event Id"
+          },
+          "coefficient_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coefficient Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_event_id",
+          "encounter_ref",
+          "order_ref",
+          "facility_ref",
+          "clinician_ref",
+          "test_name",
+          "outcome",
+          "reason",
+          "decision_timestamp"
+        ],
+        "title": "ImpactDecisionEvent",
+        "description": "Validated clinician review decision event from AY's core backend."
+      },
+      "ImpactSingleResponse": {
+        "properties": {
+          "decision_event_id": {
+            "type": "string",
+            "title": "Decision Event Id"
+          },
+          "idempotent_replay": {
+            "type": "boolean",
+            "title": "Idempotent Replay",
+            "default": false
+          },
+          "counted_as_avoided_repeat": {
+            "type": "boolean",
+            "title": "Counted As Avoided Repeat"
+          },
+          "counted_as_clinically_necessary_repeat": {
+            "type": "boolean",
+            "title": "Counted As Clinically Necessary Repeat"
+          },
+          "reversed": {
+            "type": "boolean",
+            "title": "Reversed",
+            "default": false
+          },
+          "canonical_concept_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Concept Id"
+          },
+          "estimated_patient_savings_ngn": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_co2e_avoided_grams": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_consumables_avoided": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_waste_mass_avoided_grams": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "estimated_electricity_avoided_kwh": {
+            "$ref": "#/components/schemas/ClassifiedMetricValue"
+          },
+          "coefficient_version": {
+            "type": "string",
+            "title": "Coefficient Version"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_event_id",
+          "counted_as_avoided_repeat",
+          "counted_as_clinically_necessary_repeat",
+          "canonical_concept_id",
+          "estimated_patient_savings_ngn",
+          "estimated_co2e_avoided_grams",
+          "estimated_consumables_avoided",
+          "estimated_waste_mass_avoided_grams",
+          "estimated_electricity_avoided_kwh",
+          "coefficient_version"
+        ],
+        "title": "ImpactSingleResponse",
+        "description": "Response for recording/calculating an individual clinician decision event."
+      },
+      "PatientSummaryInputRecord": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Record Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Patient Ref"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "chronic_condition",
+              "allergy",
+              "current_medication",
+              "previous_medication",
+              "diagnostic_result",
+              "imaging_finding",
+              "encounter",
+              "procedure",
+              "immunization",
+              "clinical_observation"
+            ],
+            "title": "Category"
+          },
+          "summary_text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Summary Text"
+          },
+          "recorded_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Date"
+          },
+          "facility_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Name"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "preliminary",
+              "amended"
+            ],
+            "title": "Verification Status",
+            "default": "verified"
+          },
+          "conflict_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Group"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "patient_ref",
+          "category",
+          "summary_text"
+        ],
+        "title": "PatientSummaryInputRecord",
+        "description": "Authorized non-lab or lab summary record supplied by core backend."
+      },
+      "PatientSummaryRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Patient Ref"
+          },
+          "include_narrative": {
+            "type": "boolean",
+            "title": "Include Narrative",
+            "default": false
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PatientSummaryInputRecord"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Records"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "patient_ref"
+        ],
+        "title": "PatientSummaryRequest",
+        "description": "Request to build an evidence-grounded IPS-inspired summary."
+      },
+      "PatientSummaryResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "patient_ref": {
+            "type": "string",
+            "title": "Patient Ref"
+          },
+          "generation_mode": {
+            "type": "string",
+            "enum": [
+              "deterministic_template",
+              "grounded_narrative_validated"
+            ],
+            "title": "Generation Mode"
+          },
+          "evidence_bundle_version": {
+            "type": "string",
+            "title": "Evidence Bundle Version"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicalSummaryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Information"
+          },
+          "conflicting_information": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conflicting Information"
+          },
+          "unverified_records_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unverified Records Note"
+          },
+          "narrative_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative Summary"
+          },
+          "narrative_citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Narrative Citations"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "patient_ref",
+          "generation_mode",
+          "evidence_bundle_version"
+        ],
+        "title": "PatientSummaryResponse",
+        "description": "Evidence-grounded patient summary with explicit gaps and conflicts."
+      },
+      "ProposedTestInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "terminology_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology Code"
+          },
+          "specimen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specimen"
+          },
+          "methodology": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methodology"
+          },
+          "clinical_indication": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinical Indication"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ProposedTestInput",
+        "description": "Diagnostic test order currently being considered by a clinician."
+      },
+      "TerminologyCandidate": {
+        "properties": {
+          "concept_id": {
+            "type": "string",
+            "title": "Concept Id"
+          },
+          "canonical_name": {
+            "type": "string",
+            "title": "Canonical Name"
+          },
+          "terminology_system": {
+            "type": "string",
+            "title": "Terminology System"
+          },
+          "terminology_code": {
+            "type": "string",
+            "title": "Terminology Code"
+          },
+          "specimen_group": {
+            "type": "string",
+            "title": "Specimen Group"
+          },
+          "matching_score": {
+            "type": "number",
+            "title": "Matching Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concept_id",
+          "canonical_name",
+          "terminology_system",
+          "terminology_code",
+          "specimen_group",
+          "matching_score"
+        ],
+        "title": "TerminologyCandidate",
+        "description": "Alternative candidate concept returned when input is ambiguous."
+      },
+      "TerminologyNormalizeRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Id"
+          },
+          "test_name": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Test Name"
+          },
+          "terminology_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology Code"
+          },
+          "specimen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specimen"
+          },
+          "result_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Value"
+          },
+          "result_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Unit"
+          },
+          "target_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "test_name"
+        ],
+        "title": "TerminologyNormalizeRequest",
+        "description": "Request to normalize a clinical test name and optional measurement value/unit."
+      },
+      "TerminologyNormalizeResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "original_test_name": {
+            "type": "string",
+            "title": "Original Test Name"
+          },
+          "normalized_test_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Test Name"
+          },
+          "canonical_concept_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Concept Id"
+          },
+          "diagnostic_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnostic Category"
+          },
+          "specimen_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specimen Group"
+          },
+          "original_result": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Result"
+          },
+          "original_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Unit"
+          },
+          "normalized_result": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Result"
+          },
+          "normalized_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Unit"
+          },
+          "terminology_system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology System"
+          },
+          "terminology_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminology Code"
+          },
+          "terminology_version": {
+            "type": "string",
+            "title": "Terminology Version"
+          },
+          "mapping_method": {
+            "type": "string",
+            "title": "Mapping Method"
+          },
+          "mapping_quality_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mapping Quality Score"
+          },
+          "ambiguous": {
+            "type": "boolean",
+            "title": "Ambiguous",
+            "default": false
+          },
+          "abstained": {
+            "type": "boolean",
+            "title": "Abstained",
+            "default": false
+          },
+          "review_required": {
+            "type": "boolean",
+            "title": "Review Required",
+            "default": true
+          },
+          "unit_conversion_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Conversion Note"
+          },
+          "alternative_candidates": {
+            "items": {
+              "$ref": "#/components/schemas/TerminologyCandidate"
+            },
+            "type": "array",
+            "title": "Alternative Candidates"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "original_test_name",
+          "normalized_test_name",
+          "canonical_concept_id",
+          "diagnostic_category",
+          "specimen_group",
+          "terminology_version",
+          "mapping_method",
+          "mapping_quality_score"
+        ],
+        "title": "TerminologyNormalizeResponse",
+        "description": "Standardized terminology and unit normalization response."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

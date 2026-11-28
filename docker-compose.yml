@@ -1,0 +1,31 @@
+services:
+  ilera-intelligence:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ilera-intelligence
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env.example
+    environment:
+      - ILERA_ENV=development
+      - ILERA_SYNTHETIC_ONLY=true
+      - ILERA_LOG_LEVEL=INFO
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
