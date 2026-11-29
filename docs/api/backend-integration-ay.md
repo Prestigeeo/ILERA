@@ -1,6 +1,6 @@
 # Backend Integration Contract Draft — AY (Core Backend)
 
-**Status:** Provisional Contract v1.0 (Aligned with PRD §04 & Intelligence Spec §16–17)  
+**Status:** Provisional Contract v1.0 (Aligned with PRD 04 & Intelligence Spec 16–17)  
 **Service Base URL (Local Demo):** `http://localhost:8001`  
 **Auth Scheme:** `Authorization: Bearer <service-jwt>` (signed HS256/RS256 short-lived JWT issued by AY's backend)
 
