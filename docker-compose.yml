@@ -40,7 +40,7 @@ services:
       ILERA_CORE_INTELLIGENCE_JWT_ISSUER: ilera-core-backend
       ILERA_CORE_INTELLIGENCE_JWT_AUDIENCE: ilera-intelligence
       ILERA_CORE_ALLOWED_ORIGINS: '["http://localhost:3000"]'
-      ILERA_CORE_DEMO_PASSWORD: ${ILERA_CORE_DEMO_PASSWORD:-SyntheticDemo-2026!}
+      ILERA_CORE_DEMO_PASSWORD: ${ILERA_CORE_DEMO_PASSWORD:-DemoPass2026!}
     volumes:
       - core-data:/app/var
     command: ["sh", "-c", "python -m ilera_core.seed && uvicorn ilera_core.main:app --host 0.0.0.0 --port 8000"]
