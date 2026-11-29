@@ -1,0 +1,494 @@
+{
+  "schema": {
+    "countries": 32,
+    "regions": 212,
+    "quarters": 28,
+    "perf_rows": 5936,
+    "workforce_rows": 1484,
+    "income_groups": {
+      "High income": 19,
+      "Upper middle income": 5,
+      "Lower middle income": 4,
+      "Low income": 4
+    },
+    "who_regions": {
+      "European Region": 14,
+      "African Region": 7,
+      "Western Pacific Region": 5,
+      "Region of the Americas": 4,
+      "South-East Asia Region": 1,
+      "Eastern Mediterranean Region": 1
+    },
+    "eu_members": 10
+  },
+  "area1_acute_care": {
+    "icu_global_pre": 72.31,
+    "icu_global_acute": 81.81,
+    "icu_global_recovery": 76.28,
+    "icu_global_post": 72.15,
+    "icu_top5_surge": {
+      "Egypt": {
+        "iso3": "EGY",
+        "income_group": "Lower middle income",
+        "Pre-Pandemic": 51.74,
+        "Acute Pandemic": 71.6,
+        "acute_vs_pre_pp": 19.86
+      },
+      "Nigeria": {
+        "iso3": "NGA",
+        "income_group": "Lower middle income",
+        "Pre-Pandemic": 66.54,
+        "Acute Pandemic": 84.89,
+        "acute_vs_pre_pp": 18.35
+      },
+      "Netherlands": {
+        "iso3": "NLD",
+        "income_group": "High income",
+        "Pre-Pandemic": 69.02,
+        "Acute Pandemic": 86.07,
+        "acute_vs_pre_pp": 17.05
+      },
+      "Ethiopia": {
+        "iso3": "ETH",
+        "income_group": "Low income",
+        "Pre-Pandemic": 68.68,
+        "Acute Pandemic": 85.69,
+        "acute_vs_pre_pp": 17.02
+      },
+      "Rwanda": {
+        "iso3": "RWA",
+        "income_group": "Low income",
+        "Pre-Pandemic": 59.09,
+        "Acute Pandemic": 75.41,
+        "acute_vs_pre_pp": 16.32
+      }
+    },
+    "icu_bottom5_surge": {
+      "South Korea": {
+        "iso3": "KOR",
+        "income_group": "High income",
+        "Pre-Pandemic": 77.43,
+        "Acute Pandemic": 81.78,
+        "acute_vs_pre_pp": 4.35
+      },
+      "Japan": {
+        "iso3": "JPN",
+        "income_group": "High income",
+        "Pre-Pandemic": 65.8,
+        "Acute Pandemic": 69.68,
+        "acute_vs_pre_pp": 3.88
+      },
+      "China": {
+        "iso3": "CHN",
+        "income_group": "Upper middle income",
+        "Pre-Pandemic": 69.12,
+        "Acute Pandemic": 72.61,
+        "acute_vs_pre_pp": 3.49
+      },
+      "New Zealand": {
+        "iso3": "NZL",
+        "income_group": "High income",
+        "Pre-Pandemic": 74.01,
+        "Acute Pandemic": 77.17,
+        "acute_vs_pre_pp": 3.16
+      },
+      "Australia": {
+        "iso3": "AUS",
+        "income_group": "High income",
+        "Pre-Pandemic": 76.05,
+        "Acute Pandemic": 76.54,
+        "acute_vs_pre_pp": 0.49
+      }
+    },
+    "icu_nigeria": {
+      "Pre-Pandemic": 66.54,
+      "Acute Pandemic": 84.89,
+      "Recovery": 72.37,
+      "Post-Pandemic": 66.27,
+      "acute_vs_pre_pp": 18.35
+    },
+    "ed_4hr_peak": {
+      "year_quarter": "2020 Q2",
+      "pct": 83.5
+    },
+    "ed_4hr_trough": {
+      "year_quarter": "2022 Q3",
+      "pct": 64.64,
+      "phase": "Recovery"
+    },
+    "ed_4hr_by_phase": {
+      "Acute Pandemic": 77.43,
+      "Post-Pandemic": 70.28,
+      "Pre-Pandemic": 81.09,
+      "Recovery": 65.09
+    },
+    "respiratory_by_phase": {
+      "Acute Pandemic": 10.69,
+      "Post-Pandemic": 8.86,
+      "Pre-Pandemic": 8.88,
+      "Recovery": 9.38
+    },
+    "respiratory_peak_q": {
+      "year_quarter": "2021 Q1",
+      "pct": 11.2
+    },
+    "respiratory_first_return_to_pre_or_below": "2023 Q1"
+  },
+  "area2_elective_backlog": {
+    "overall_2019_mean": 9.02,
+    "overall_2021_mean": 16.98,
+    "overall_diff_2019_2021": 7.96,
+    "country_change_buckets": {
+      "Large (+5 to +10w)": 15,
+      "Severe (>+10w)": 11,
+      "Moderate (+2 to +5w)": 5,
+      "Small (+0 to +2w)": 1,
+      "Decreased (<=0w)": 0
+    },
+    "top5_wait_increase_2019_2021": {
+      "France": {
+        "2019": 9.83,
+        "2021": 31.4,
+        "diff_weeks": 21.58,
+        "pct_change": 219.52
+      },
+      "Netherlands": {
+        "2019": 9.07,
+        "2021": 22.75,
+        "diff_weeks": 13.68,
+        "pct_change": 150.81
+      },
+      "Germany": {
+        "2019": 8.82,
+        "2021": 22.28,
+        "diff_weeks": 13.46,
+        "pct_change": 152.48
+      },
+      "South Africa": {
+        "2019": 14.6,
+        "2021": 28.04,
+        "diff_weeks": 13.44,
+        "pct_change": 92.08
+      },
+      "T\u00fcrkiye": {
+        "2019": 10.72,
+        "2021": 23.64,
+        "diff_weeks": 12.92,
+        "pct_change": 120.52
+      }
+    },
+    "nordic_germany_post2021": {
+      "Sweden": {
+        "2019_mean": 8.86,
+        "2021_Q4": 13.26,
+        "post21_peak_q": "2021 Q1",
+        "post21_peak_weeks": 16.38,
+        "2024_Q4": 8.45,
+        "change_2021Q4_to_2024Q4": -4.81
+      },
+      "Norway": {
+        "2019_mean": 7.75,
+        "2021_Q4": 12.09,
+        "post21_peak_q": "2021 Q1",
+        "post21_peak_weeks": 14.39,
+        "2024_Q4": 7.51,
+        "change_2021Q4_to_2024Q4": -4.58
+      },
+      "Denmark": {
+        "2019_mean": 8.78,
+        "2021_Q4": 13.67,
+        "post21_peak_q": "2021 Q1",
+        "post21_peak_weeks": 16.32,
+        "2024_Q4": 8.88,
+        "change_2021Q4_to_2024Q4": -4.8
+      },
+      "Finland": {
+        "2019_mean": 8.49,
+        "2021_Q4": 12.39,
+        "post21_peak_q": "2021 Q2",
+        "post21_peak_weeks": 13.47,
+        "2024_Q4": 8.59,
+        "change_2021Q4_to_2024Q4": -3.8
+      },
+      "Germany": {
+        "2019_mean": 8.82,
+        "2021_Q4": 18.5,
+        "post21_peak_q": "2021 Q1",
+        "post21_peak_weeks": 24.24,
+        "2024_Q4": 9.05,
+        "change_2021Q4_to_2024Q4": -9.45
+      }
+    },
+    "uk_vs_eu_yearly": {
+      "2018": {
+        "uk_weeks": 7.75,
+        "eu_weeks": 8.91,
+        "uk_vs_2019_diff": -0.05,
+        "uk_minus_eu": -1.16
+      },
+      "2019": {
+        "uk_weeks": 7.8,
+        "eu_weeks": 8.92,
+        "uk_vs_2019_diff": 0.0,
+        "uk_minus_eu": -1.12
+      },
+      "2020": {
+        "uk_weeks": 11.91,
+        "eu_weeks": 13.4,
+        "uk_vs_2019_diff": 4.12,
+        "uk_minus_eu": -1.49
+      },
+      "2021": {
+        "uk_weeks": 13.85,
+        "eu_weeks": 19.2,
+        "uk_vs_2019_diff": 6.05,
+        "uk_minus_eu": -5.35
+      },
+      "2022": {
+        "uk_weeks": 15.08,
+        "eu_weeks": 14.89,
+        "uk_vs_2019_diff": 7.28,
+        "uk_minus_eu": 0.19
+      },
+      "2023": {
+        "uk_weeks": 15.76,
+        "eu_weeks": 12.6,
+        "uk_vs_2019_diff": 7.96,
+        "uk_minus_eu": 3.16
+      },
+      "2024": {
+        "uk_weeks": 15.49,
+        "eu_weeks": 11.49,
+        "uk_vs_2019_diff": 7.7,
+        "uk_minus_eu": 4.0
+      }
+    }
+  },
+  "area3_health_spending": {
+    "uk_avg_spend_2018_2024": 4781.2,
+    "eu_avg_spend_2018_2024": 5537.09,
+    "uk_vs_eu_pct_diff": -13.65,
+    "uk_vs_eu_yearly": {
+      "2018": {
+        "uk_usd": 4295.27,
+        "eu_usd": 4974.77,
+        "diff_usd": -679.5
+      },
+      "2019": {
+        "uk_usd": 4437.0,
+        "eu_usd": 5157.01,
+        "diff_usd": -720.01
+      },
+      "2020": {
+        "uk_usd": 4605.12,
+        "eu_usd": 5335.77,
+        "diff_usd": -730.64
+      },
+      "2021": {
+        "uk_usd": 4773.21,
+        "eu_usd": 5519.39,
+        "diff_usd": -746.19
+      },
+      "2022": {
+        "uk_usd": 4924.96,
+        "eu_usd": 5728.57,
+        "diff_usd": -803.61
+      },
+      "2023": {
+        "uk_usd": 5126.15,
+        "eu_usd": 5917.73,
+        "diff_usd": -791.58
+      },
+      "2024": {
+        "uk_usd": 5306.67,
+        "eu_usd": 6126.4,
+        "diff_usd": -819.74
+      }
+    },
+    "spend_by_income_group_usd": {
+      "High income": 6217.14,
+      "Low income": 38.22,
+      "Lower middle income": 86.56,
+      "Upper middle income": 634.7
+    },
+    "nigeria_profile": {
+      "spend_min_usd": 58.0,
+      "spend_max_usd": 88.0,
+      "spend_mean_usd": 71.66,
+      "lmi_mean_usd": 86.56,
+      "beds_per_1000_mean": 0.49,
+      "readmission_30d_pct_mean": 14.91,
+      "ed_4hr_pct_mean": 71.61,
+      "elective_wait_weeks_mean": 14.21,
+      "healthcare_model": "Out-of-Pocket Led"
+    }
+  },
+  "area4_workforce": {
+    "burnout_by_year": {
+      "2018": 58.06,
+      "2019": 60.07,
+      "2020": 65.53,
+      "2021": 69.18,
+      "2022": 72.26,
+      "2023": 67.6,
+      "2024": 63.68
+    },
+    "burnout_peak_year": 2022,
+    "burnout_peak_value": 72.26,
+    "vacancy_vs_burnout_n": 1484,
+    "vacancy_vs_burnout_pearson_r": 0.5798,
+    "vacancy_vs_burnout_p_value": 4.959087051310753e-134,
+    "vacancy_vs_burnout_spearman_rho": 0.5951,
+    "vacancy_vs_burnout_r2": 0.3362,
+    "vacancy_vs_burnout_slope": 1.17,
+    "vacancy_vs_burnout_intercept": 55.106,
+    "uk_vs_eu_vacancy_yearly": {
+      "2018": {
+        "uk_vacancy_pct": 9.22,
+        "eu_vacancy_pct": 6.29
+      },
+      "2019": {
+        "uk_vacancy_pct": 9.92,
+        "eu_vacancy_pct": 6.54
+      },
+      "2020": {
+        "uk_vacancy_pct": 12.2,
+        "eu_vacancy_pct": 7.58
+      },
+      "2021": {
+        "uk_vacancy_pct": 14.65,
+        "eu_vacancy_pct": 8.98
+      },
+      "2022": {
+        "uk_vacancy_pct": 16.68,
+        "eu_vacancy_pct": 9.68
+      },
+      "2023": {
+        "uk_vacancy_pct": 14.36,
+        "eu_vacancy_pct": 8.49
+      },
+      "2024": {
+        "uk_vacancy_pct": 13.59,
+        "eu_vacancy_pct": 7.16
+      }
+    },
+    "uk_vs_other_hi_burnout_post2022": {
+      "2022": {
+        "uk_burnout": 74.1,
+        "other_hi_burnout": 72.22
+      },
+      "2023": {
+        "uk_burnout": 72.18,
+        "other_hi_burnout": 67.43
+      },
+      "2024": {
+        "uk_burnout": 69.85,
+        "other_hi_burnout": 63.42
+      }
+    },
+    "uk_burnout_change_2022_to_2024": -4.25,
+    "other_hi_burnout_change_2022_to_2024": -8.8,
+    "nigeria_workforce_2024": {
+      "doctors_per_1000": 0.41,
+      "nurses_per_1000": 0.92,
+      "vacancy_rate_pct": 7.2,
+      "burnout_index": 61.25
+    }
+  },
+  "area5_disease_trends": {
+    "cvd_by_who_2018_vs_2024": {
+      "African Region": {
+        "2018": 2.59,
+        "2024": 3.43,
+        "change_pp": 0.84
+      },
+      "Eastern Mediterranean Region": {
+        "2018": 6.06,
+        "2024": 6.86,
+        "change_pp": 0.79
+      },
+      "European Region": {
+        "2018": 10.32,
+        "2024": 11.21,
+        "change_pp": 0.9
+      },
+      "Region of the Americas": {
+        "2018": 8.2,
+        "2024": 9.1,
+        "change_pp": 0.9
+      },
+      "South-East Asia Region": {
+        "2018": 4.45,
+        "2024": 5.6,
+        "change_pp": 1.15
+      },
+      "Western Pacific Region": {
+        "2018": 8.84,
+        "2024": 9.68,
+        "change_pp": 0.84
+      }
+    },
+    "diabetes_by_who_2018_vs_2024": {
+      "African Region": {
+        "2018": 4.44,
+        "2024": 5.18,
+        "change_pp": 0.74
+      },
+      "Eastern Mediterranean Region": {
+        "2018": 20.82,
+        "2024": 21.48,
+        "change_pp": 0.66
+      },
+      "European Region": {
+        "2018": 6.16,
+        "2024": 6.85,
+        "change_pp": 0.69
+      },
+      "Region of the Americas": {
+        "2018": 10.51,
+        "2024": 11.18,
+        "change_pp": 0.67
+      },
+      "South-East Asia Region": {
+        "2018": 9.72,
+        "2024": 10.49,
+        "change_pp": 0.77
+      },
+      "Western Pacific Region": {
+        "2018": 6.99,
+        "2024": 7.71,
+        "change_pp": 0.72
+      }
+    },
+    "cancer_by_income_2018_vs_2024": {
+      "High income": {
+        "2018": 664.93,
+        "2020": 672.42,
+        "2021": 676.22,
+        "2024": 688.49,
+        "change_2018_to_2024": 23.56
+      },
+      "Low income": {
+        "2018": 77.14,
+        "2020": 74.03,
+        "2021": 71.64,
+        "2024": 68.45,
+        "change_2018_to_2024": -8.69
+      },
+      "Lower middle income": {
+        "2018": 86.26,
+        "2020": 87.08,
+        "2021": 87.91,
+        "2024": 89.94,
+        "change_2018_to_2024": 3.68
+      },
+      "Upper middle income": {
+        "2018": 239.02,
+        "2020": 243.88,
+        "2021": 246.59,
+        "2024": 254.26,
+        "change_2018_to_2024": 15.24
+      }
+    }
+  }
+}

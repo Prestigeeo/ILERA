@@ -77,3 +77,8 @@ make docker-up
   - [Security Threat Model](docs/security/security-threat-model.md)
   - [Privacy Governance & NDPA 2023 Checklist](docs/security/privacy-governance-checklist.md)
   - [Operations, Incident & Rollback Runbook](docs/runbooks/operations-and-incident-runbook.md)
+- **Hackathon Cross-Country Analysis (10Alytics Health Track · SDG 12):**
+  - [Analytical Report](analysis/ANALYTICAL_REPORT.md) (5 Challenge Brief areas, 6 figures, method notes, and ILERA bridge)
+  - [Summary Metrics JSON](analysis/results/summary_metrics.json)
+  - [Analysis & Chart Scripts](analysis/run_analysis.py) · [Chart Generator](analysis/generate_charts.py)
+  - [Organizer Star-Schema Dataset](data/organizer/) (synthetic, 32 countries, 212 regions, 2018 Q1–2024 Q4)
