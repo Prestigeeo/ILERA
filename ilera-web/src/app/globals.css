@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0E2F2A;
+  --chalk: #F4F7F5;
+  --surface: #FFFFFF;
+  --line: #D5DFDA;
+  --primary: #1F4FD8;
+  --primary-hover: #193FB0;
+  --primary-soft: #EEF3FD;
+  --verified: #1E7B4F;
+  --verified-soft: #EBF6F0;
+  --review: #A66300;
+  --review-soft: #FFF8EB;
+  --unverified: #6B3FA0;
+  --unverified-soft: #F5EFFB;
+  --danger: #B3261E;
+  --danger-hover: #8F1E18;
+  --danger-soft: #FDF0EF;
+  --muted: #5B6B66;
+  --radius-control: 6px;
+  --radius-panel: 12px;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-chalk: var(--chalk);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-verified: var(--verified);
+  --color-verified-soft: var(--verified-soft);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
+  --color-unverified: var(--unverified);
+  --color-unverified-soft: var(--unverified-soft);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-muted: var(--muted);
+
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--chalk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+p {
+  max-width: 72ch;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ISO ID-1 physical health card print styling */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0E2F2A !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-card-exact {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    break-inside: avoid;
+  }
+}
