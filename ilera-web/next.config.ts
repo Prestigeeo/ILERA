@@ -5,7 +5,7 @@ const isDev = process.env.NODE_ENV !== "production";
 const cspDirectives = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob:",
   "font-src 'self' https://fonts.gstatic.com data:",
   "connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https:",
@@ -26,6 +26,20 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.resolve.alias = {
+        ...(config.resolve.alias || {}),
+        "msw/browser": false,
+      };
+    } else {
+      config.resolve.alias = {
+        ...(config.resolve.alias || {}),
+        "msw/node": false,
+      };
+    }
+    return config;
+  },
   async headers() {
     return [
       {
