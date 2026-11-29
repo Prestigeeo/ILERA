@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +12,7 @@ import { Banner, Button, Checkbox, Input, Select, Textarea, useToast } from "@/c
 import type { DiagnosticResult, Staff } from "@/types/domain";
 
 const resultEntrySchema = z.object({
+  encounter_id: z.string().trim().min(1, "Enter the encounter ID from this facility's check-in."),
   test_code: z.string().min(1, "Select a laboratory test."),
   date: z
     .string()
@@ -39,6 +40,7 @@ export function ResultEntryForm({ patientId, staff, onResultSaved }: ResultEntry
   const { pushToast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const pendingWrite = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const {
     register,
@@ -50,6 +52,7 @@ export function ResultEntryForm({ patientId, staff, onResultSaved }: ResultEntry
   } = useForm<ResultEntryValues>({
     resolver: zodResolver(resultEntrySchema),
     defaultValues: {
+      encounter_id: "",
       test_code: "58410-2",
       date: new Date().toISOString().slice(0, 10),
       value: "",
@@ -80,9 +83,14 @@ export function ResultEntryForm({ patientId, staff, onResultSaved }: ResultEntry
   const onSubmit = async (values: ResultEntryValues) => {
     setError(null);
     const catalogItem = findCatalogItem(values.test_code);
+    const fingerprint = JSON.stringify({ patientId, values });
+    if (pendingWrite.current?.fingerprint !== fingerprint) {
+      pendingWrite.current = { fingerprint, key: crypto.randomUUID() };
+    }
     try {
       const saved = await submitResult({
         patient_id: patientId,
+        encounter_id: values.encounter_id,
         test_code: values.test_code,
         display_name: catalogItem?.displayName ?? values.test_code,
         date: values.date,
@@ -91,10 +99,12 @@ export function ResultEntryForm({ patientId, staff, onResultSaved }: ResultEntry
         specimen: catalogItem?.specimen,
         report: values.report || undefined,
         attested: values.attested,
-      });
+      }, pendingWrite.current.key);
+      pendingWrite.current = null;
       pushToast("Result saved", "success");
       onResultSaved(saved);
       reset({
+        encounter_id: values.encounter_id,
         test_code: values.test_code,
         date: new Date().toISOString().slice(0, 10),
         value: "",
@@ -124,6 +134,14 @@ export function ResultEntryForm({ patientId, staff, onResultSaved }: ResultEntry
       {error && <Banner tone="danger">{error}</Banner>}
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          label="Encounter ID from check-in"
+          required
+          autoComplete="off"
+          placeholder="enc_..."
+          error={errors.encounter_id?.message}
+          {...register("encounter_id")}
+        />
         <Input
           label="Search test catalog"
           autoComplete="off"

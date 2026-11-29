@@ -201,10 +201,11 @@ export async function createEncounter(payload: {
   presenting_complaint: string;
   registration_duration_seconds?: number;
   registration_mode?: "card_assisted" | "manual_reentry";
-}): Promise<Encounter> {
+}, idempotencyKey?: string): Promise<Encounter> {
   return apiRequest("/encounters", {
     method: "POST",
     body: payload,
+    idempotencyKey,
     schema: EncounterSchema,
   });
 }
@@ -219,6 +220,7 @@ export async function getPatientSummary(patientId: string): Promise<PatientSumma
 
 export async function submitResult(payload: {
   patient_id: string;
+  encounter_id: string;
   test_code: string;
   display_name: string;
   date: string;
@@ -227,10 +229,11 @@ export async function submitResult(payload: {
   specimen?: string;
   report?: string;
   attested: boolean;
-}): Promise<DiagnosticResult> {
+}, idempotencyKey?: string): Promise<DiagnosticResult> {
   return apiRequest("/results", {
     method: "POST",
     body: payload,
+    idempotencyKey,
     schema: DiagnosticResultSchema,
   });
 }
@@ -241,15 +244,17 @@ export async function submitResult(payload: {
 
 export async function createOrder(payload: {
   patient_id: string;
+  encounter_id: string;
   test_code: string;
   test_name: string;
   specimen?: string;
   indication?: string;
-}): Promise<TestOrder> {
+}, idempotencyKey?: string): Promise<TestOrder> {
   return apiRequest("/orders", {
     method: "POST",
     body: payload,
     schema: TestOrderSchema,
+    idempotencyKey,
   });
 }
 
@@ -288,6 +293,19 @@ export async function getImpact(): Promise<ImpactResponse> {
   return apiRequest("/impact", {
     method: "GET",
     schema: ImpactResponseSchema,
+  });
+}
+
+export async function correctDecision(decisionId: string, decision: DecisionInput, reason: string, idempotencyKey: string): Promise<DecisionRecord> {
+  return apiRequest(`/decisions/${encodeURIComponent(decisionId)}/correct`, {
+    method: "POST", body: { decision, reason }, idempotencyKey, schema: DecisionRecordSchema,
+  });
+}
+
+export async function reverseDecision(decisionId: string, reason: string, idempotencyKey: string) {
+  return apiRequest(`/decisions/${encodeURIComponent(decisionId)}/reverse`, {
+    method: "POST", body: { reason }, idempotencyKey,
+    schema: z.object({ change_id: z.string(), decision_id: z.string(), reversed: z.literal(true) }),
   });
 }
 

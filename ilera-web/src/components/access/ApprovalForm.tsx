@@ -24,6 +24,7 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
     setError(null);
     try {
       const updated = await approveAccessRequest(request.grant_id, {
+        otp_code: request.simulated_otp,
         duration_minutes: 10,
       });
       onResolved(updated);
@@ -63,6 +64,10 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
         <strong>{request.facility_name ?? request.facility_id}</strong>.
       </Banner>
     );
+  }
+
+  if (request.status === "EXPIRED" || request.status === "REVOKED") {
+    return <Banner tone="review" title="Access request ended">Ask staff to create a new access request.</Banner>;
   }
 
   return (

@@ -44,7 +44,7 @@ export default function PatientApprovePage() {
         </div>
         <h1 className="pt-1 text-2xl font-semibold text-[var(--ink)]">Record access request</h1>
         <p className="text-sm text-[var(--muted)]">
-          Demo environment, synthetic data only. Choose whether to share your records.
+          Simulated approval for synthetic data only. Open this screen in the requesting staff member’s signed-in browser; this is not patient identity verification.
         </p>
       </header>
 

@@ -100,6 +100,11 @@ export const AccessGrantSchema = z.object({
 export const DiagnosticResultSchema = z.object({
   result_id: z.string().min(1),
   patient_id: z.string().min(1),
+  encounter_id: z.string().optional(),
+  source_facility_id: z.string().optional(),
+  recorded_by: z.string().optional(),
+  provenance_ref: z.string().optional(),
+  verification_method: z.enum(["STAFF_ATTESTATION_SYNTHETIC", "UNVERIFIED"]).optional(),
   test_code: z.string().min(1),
   display_name: z.string().min(1),
   date: z.string().min(1),
@@ -161,6 +166,9 @@ export const DecisionRecordSchema = z.object({
   decided_at: z.string().min(1),
   actor_id: z.string().min(1),
   facility_id: z.string().min(1),
+  active: z.boolean().optional(),
+  previous_decision_id: z.string().optional(),
+  standalone_collection_avoided: z.boolean().optional(),
 });
 
 export const EvidenceClassSchema = z.enum([
@@ -219,6 +227,7 @@ export const EncounterSchema = z.object({
 export const TestOrderSchema = z.object({
   order_id: z.string().min(1),
   patient_id: z.string().min(1),
+  encounter_id: z.string().optional(),
   test_code: z.string().min(1),
   test_name: z.string().min(1),
   specimen: z.string().optional(),

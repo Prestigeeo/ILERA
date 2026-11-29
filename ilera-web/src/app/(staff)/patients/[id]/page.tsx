@@ -48,9 +48,9 @@ function PatientHubInner() {
     enabled: Boolean(patientId && staff),
   });
 
-  // Load any currently active server-side grant for this facility
+  // Grants belong to this staff member, not everyone at the facility.
   const grantQuery = useQuery({
-    queryKey: ["active-grant", patientId, staff?.facility_id],
+    queryKey: ["active-grant", patientId, staff?.facility_id, staff?.staff_id],
     queryFn: () => getActiveGrant(patientId),
     enabled: Boolean(patientId && staff && canRequestAccess),
   });
@@ -68,6 +68,7 @@ function PatientHubInner() {
       setEndedNotice(reason);
       // Immediately clear clinical data from React Query memory cache
       queryClient.removeQueries({ queryKey: ["patient-summary", patientId] });
+      queryClient.removeQueries({ queryKey: ["patient", patientId] });
       queryClient.removeQueries({ queryKey: ["active-grant", patientId] });
     },
     [patientId, queryClient]
@@ -114,6 +115,21 @@ function PatientHubInner() {
   }
 
   if (patientQuery.error || !patientQuery.data) {
+    if (canRequestAccess && isApiError(patientQuery.error) && patientQuery.error.status === 403) {
+      return (
+        <AccessRequestPanel
+          patientId={patientId}
+          staff={staff}
+          endedNotice={endedNotice}
+          onApproved={(grant) => {
+            setActiveGrant(grant);
+            setEndedNotice(null);
+            void queryClient.invalidateQueries({ queryKey: ["patient", patientId] });
+            void queryClient.invalidateQueries({ queryKey: ["active-grant", patientId] });
+          }}
+        />
+      );
+    }
     return (
       <Banner tone="danger" title="Patient record not found">
         We could not find that patient record. Check the Health ID and try again.

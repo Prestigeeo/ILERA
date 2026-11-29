@@ -54,6 +54,7 @@ export function DecisionForm({
   const [outcome, setOutcome] = useState<DecisionOutcome | null>(initialOutcome);
   const [otherwisePlanned, setOtherwisePlanned] = useState(false);
   const [repeatNotPerformed, setRepeatNotPerformed] = useState(false);
+  const [standaloneCollectionAvoided, setStandaloneCollectionAvoided] = useState(false);
   const [selectedQuickReason, setSelectedQuickReason] = useState<string>("");
   const [customReason, setCustomReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -120,7 +121,8 @@ export function DecisionForm({
           reason: resolvedReason,
           otherwise_planned: outcome === "REUSED_PRIOR_RESULT" ? otherwisePlanned : false,
           repeat_order_performed:
-            outcome === "REUSED_PRIOR_RESULT" ? !repeatNotPerformed : outcome === "REPEAT_CLINICALLY_NECESSARY",
+            outcome === "REUSED_PRIOR_RESULT" ? !repeatNotPerformed : undefined,
+          standalone_collection_avoided: outcome === "REUSED_PRIOR_RESULT" && standaloneCollectionAvoided,
         },
         idempotencyKeyRef.current
       );
@@ -154,7 +156,7 @@ export function DecisionForm({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-semibold text-[var(--ink)]">
             <CheckCircle2 className="h-5 w-5 text-[var(--verified)]" aria-hidden="true" />
-            <span>Decision recorded (read-only)</span>
+            <span>{savedDecision.active === false ? "Decision corrected or reversed (history only)" : "Decision recorded (read-only)"}</span>
           </div>
           <Badge tone="neutral">{outcomeLabel(savedDecision.outcome)}</Badge>
         </div>
@@ -251,6 +253,12 @@ export function DecisionForm({
             value={customReason}
             onChange={(e) => setCustomReason(e.target.value)}
             placeholder="Optional context for reusing the prior result"
+          />
+          <Checkbox
+            label="A standalone sample collection was also avoided"
+            hint="Optional. Leave unchecked when collection was shared with other tests or is unknown; resource estimates will remain unavailable."
+            checked={standaloneCollectionAvoided}
+            onChange={(e) => setStandaloneCollectionAvoided(e.target.checked)}
           />
         </div>
       )}

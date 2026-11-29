@@ -32,7 +32,7 @@ export default function CardPrintPage() {
     return (
       <main className="mx-auto max-w-xl space-y-4 p-6">
         <Banner tone="danger" title="Card not available for printing">
-          We could not load an issued card for this patient. Sign in as a registration clerk or admin and issue a card first.
+          We could not load an issued card for this patient. Sign in as a registration clerk, issue a card, and obtain a Demographics grant in the patient hub before printing.
         </Banner>
         <Link href="/check-in">
           <Button variant="secondary" leftIcon={<ArrowLeft className="h-4 w-4" />}>

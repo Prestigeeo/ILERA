@@ -23,6 +23,7 @@ export interface MatchPanelProps {
 export function MatchPanel({ patientId }: MatchPanelProps) {
   const { pushToast } = useToast();
   const [testCode, setTestCode] = useState("58410-2");
+  const [encounterId, setEncounterId] = useState("");
   const [indication, setIndication] = useState("");
   const [checking, setChecking] = useState(false);
   const [slowNotice, setSlowNotice] = useState(false);
@@ -37,6 +38,7 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
   } | null>(null);
 
   const slowTimerRef = useRef<number | null>(null);
+  const pendingOrder = useRef<{ fingerprint: string; key: string } | null>(null);
 
   useEffect(() => {
     return () => {
@@ -52,6 +54,7 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
     setChecking(true);
     setSlowNotice(false);
     setMatchResult(null);
+    setCurrentOrder(null);
     setActiveDecisionTarget(null);
     setManualProceeded(false);
 
@@ -61,13 +64,18 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
     }, 2000);
 
     try {
+      const fingerprint = JSON.stringify({ patientId, encounterId, testCode, indication });
+      if (pendingOrder.current?.fingerprint !== fingerprint) {
+        pendingOrder.current = { fingerprint, key: crypto.randomUUID() };
+      }
       const order = await createOrder({
         patient_id: patientId,
+        encounter_id: encounterId.trim(),
         test_code: testCode,
         test_name: displayName,
         specimen: item?.specimen || undefined,
         indication: indication.trim() || undefined,
-      });
+      }, pendingOrder.current.key);
       setCurrentOrder(order);
 
       try {
@@ -117,7 +125,7 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
 
   const handleProceedManually = () => {
     setManualProceeded(true);
-    pushToast("Proceeding with clinical test order", "info");
+    pushToast("Continue the manual clinical workflow with staff", "info");
   };
 
   const effectiveStatus: MatchStatus | null = matchResult?.status ?? null;
@@ -133,11 +141,18 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-[var(--ink)]">Request diagnostic test</h2>
           <p className="text-sm text-[var(--muted)]">
-            ILERA checks authorized history for compatible prior results. Ordering is never blocked.
+            ILERA checks authorized history for compatible prior results. A matching outage does not cancel a saved order.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Encounter ID from this facility's check-in"
+            required
+            value={encounterId}
+            onChange={(e) => setEncounterId(e.target.value)}
+            placeholder="enc_..."
+          />
           <Select
             label="Test to order"
             required
@@ -236,12 +251,10 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
           )}
 
           {manualProceeded && (
-            <Banner tone="info" title="Order submitted for clinical workflow">
-              Order{" "}
-              <span className="font-mono font-semibold">
-                {currentOrder?.order_id ?? "MANUAL-ORDER"}
-              </span>{" "}
-              is proceeding normally.
+            <Banner tone="info" title="Manual clinical workflow">
+              {currentOrder
+                ? `Proposed order ${currentOrder.order_id} is saved. Staff must arrange any testing through the clinical workflow.`
+                : "No order was confirmed saved in ILERA. Staff must document and arrange testing through the manual workflow."}
             </Banner>
           )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,6 +46,7 @@ export function EncounterForm({
   );
   const [createdEncounter, setCreatedEncounter] = useState<Encounter | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const pendingWrite = useRef<{ fingerprint: string; key: string; duration: number } | null>(null);
 
   useEffect(() => {
     if (createdEncounter) return;
@@ -73,20 +74,26 @@ export function EncounterForm({
     setTimerOrigin(Date.now());
     setElapsedSeconds(0);
     setCreatedEncounter(null);
+    pendingWrite.current = null;
   };
 
   const onSubmit = async (values: EncounterValues) => {
     setError(null);
     const duration = Math.max(1, Math.floor((Date.now() - timerOrigin) / 1000));
+    const fingerprint = JSON.stringify({ patientId, values, mode });
+    if (pendingWrite.current?.fingerprint !== fingerprint) {
+      pendingWrite.current = { fingerprint, key: crypto.randomUUID(), duration };
+    }
     try {
       const enc = await createEncounter({
         patient_id: patientId,
         visit_type: values.visit_type,
         department: values.department,
         presenting_complaint: values.presenting_complaint,
-        registration_duration_seconds: duration,
+        registration_duration_seconds: pendingWrite.current.duration,
         registration_mode: mode,
-      });
+      }, pendingWrite.current.key);
+      pendingWrite.current = null;
       setCreatedEncounter(enc);
       pushToast("Encounter created", "success");
     } catch (err) {

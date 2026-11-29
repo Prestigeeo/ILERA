@@ -85,6 +85,11 @@ export interface AccessGrant {
 export interface DiagnosticResult {
   result_id: string;
   patient_id: string;
+  encounter_id?: string;
+  source_facility_id?: string;
+  recorded_by?: string;
+  provenance_ref?: string;
+  verification_method?: "STAFF_ATTESTATION_SYNTHETIC" | "UNVERIFIED";
   test_code: string;
   display_name: string;
   date: string;
@@ -141,6 +146,7 @@ export interface DecisionInput {
   reason?: string;
   otherwise_planned?: boolean;
   repeat_order_performed?: boolean;
+  standalone_collection_avoided?: boolean;
 }
 
 export interface DecisionRecord {
@@ -154,6 +160,9 @@ export interface DecisionRecord {
   decided_at: string;
   actor_id: string;
   facility_id: string;
+  active?: boolean;
+  previous_decision_id?: string;
+  standalone_collection_avoided?: boolean;
 }
 
 export type EvidenceClass = "Observed" | "Estimated" | "Simulated" | "Unavailable";
@@ -207,6 +216,7 @@ export interface Encounter {
 export interface TestOrder {
   order_id: string;
   patient_id: string;
+  encounter_id?: string;
   test_code: string;
   test_name: string;
   specimen?: string;
