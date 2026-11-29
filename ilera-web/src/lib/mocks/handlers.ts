@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { DEMO_ACCOUNTS } from "./fixtures/seed";
 import {
   clearMockSession,
@@ -18,6 +19,11 @@ import type { AccessGrant, DecisionInput, DiagnosticResult, GrantScope, Patient 
 
 const MOCK_DELAY_MS = process.env.NODE_ENV === "test" ? 0 : 120;
 
+// Scope all MSW handlers strictly to the backend API origin so Next.js App Router
+// navigations and RSC requests on localhost:3000 (e.g. /patients/:id, /patients/new, /audit)
+// are never intercepted.
+const api = (path: string) => `${getApiBaseUrl()}${path}`;
+
 async function maybeDelay() {
   if (MOCK_DELAY_MS > 0) {
     await delay(MOCK_DELAY_MS);
@@ -26,7 +32,7 @@ async function maybeDelay() {
 
 export const handlers = [
   // ---- Auth ----
-  http.post("*/auth/login", async ({ request }) => {
+  http.post(api("/auth/login"), async ({ request }) => {
     await maybeDelay();
     const body = (await request.json()) as { email?: string; password?: string };
     const email = (body.email ?? "").trim().toLowerCase();
@@ -50,13 +56,13 @@ export const handlers = [
     });
   }),
 
-  http.post("*/auth/logout", async () => {
+  http.post(api("/auth/logout"), async () => {
     await maybeDelay();
     clearMockSession();
     return HttpResponse.json({ ok: true });
   }),
 
-  http.get("*/auth/me", async ({ request }) => {
+  http.get(api("/auth/me"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) {
@@ -72,7 +78,7 @@ export const handlers = [
   }),
 
   // ---- Patient Enrollment & Lookup ----
-  http.post("*/patients", async ({ request }) => {
+  http.post(api("/patients"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -149,7 +155,7 @@ export const handlers = [
     return HttpResponse.json(newPatient, { status: 201 });
   }),
 
-  http.get("*/patients/resolve", async ({ request }) => {
+  http.get(api("/patients/resolve"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -206,7 +212,7 @@ export const handlers = [
     });
   }),
 
-  http.get("*/patients/:id/active-grant", async ({ params, request }) => {
+  http.get(api("/patients/:id/active-grant"), async ({ params, request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -216,7 +222,7 @@ export const handlers = [
     return HttpResponse.json({ ...grant, server_time: new Date().toISOString() });
   }),
 
-  http.get("*/patients/:id/summary", async ({ params, request }) => {
+  http.get(api("/patients/:id/summary"), async ({ params, request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -291,7 +297,7 @@ export const handlers = [
     });
   }),
 
-  http.get("*/patients/:id", async ({ params, request }) => {
+  http.get(api("/patients/:id"), async ({ params, request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -303,7 +309,7 @@ export const handlers = [
   }),
 
   // ---- Cards ----
-  http.post("*/cards", async ({ request }) => {
+  http.post(api("/cards"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -344,7 +350,7 @@ export const handlers = [
     });
   }),
 
-  http.post("*/cards/:id/revoke", async ({ params, request }) => {
+  http.post(api("/cards/:id/revoke"), async ({ params, request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -374,7 +380,7 @@ export const handlers = [
     });
   }),
 
-  http.post("*/cards/:id/reissue", async ({ params, request }) => {
+  http.post(api("/cards/:id/reissue"), async ({ params, request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -425,7 +431,7 @@ export const handlers = [
   }),
 
   // ---- Access Requests & Grants ----
-  http.post("*/access-requests", async ({ request }) => {
+  http.post(api("/access-requests"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -465,7 +471,7 @@ export const handlers = [
     return HttpResponse.json(grant, { status: 201 });
   }),
 
-  http.get("*/access-requests/:id", async ({ params }) => {
+  http.get(api("/access-requests/:id"), async ({ params }) => {
     await maybeDelay();
     const id = String(params.id);
     const grant = getMockState().grants.find((g) => g.grant_id === id || g.request_id === id);
@@ -480,7 +486,7 @@ export const handlers = [
     return HttpResponse.json({ ...grant, server_time: new Date().toISOString() });
   }),
 
-  http.post("*/access-requests/:id/approve", async ({ params, request }) => {
+  http.post(api("/access-requests/:id/approve"), async ({ params, request }) => {
     await maybeDelay();
     const id = String(params.id);
     const grant = getMockState().grants.find((g) => g.grant_id === id || g.request_id === id);
@@ -515,7 +521,7 @@ export const handlers = [
     return HttpResponse.json(grant);
   }),
 
-  http.post("*/access-requests/:id/deny", async ({ params }) => {
+  http.post(api("/access-requests/:id/deny"), async ({ params }) => {
     await maybeDelay();
     const id = String(params.id);
     const grant = getMockState().grants.find((g) => g.grant_id === id || g.request_id === id);
@@ -532,7 +538,7 @@ export const handlers = [
     return HttpResponse.json(grant);
   }),
 
-  http.post("*/grants/:id/revoke", async ({ params, request }) => {
+  http.post(api("/grants/:id/revoke"), async ({ params, request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -548,7 +554,7 @@ export const handlers = [
   }),
 
   // ---- Encounters ----
-  http.post("*/encounters", async ({ request }) => {
+  http.post(api("/encounters"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -596,7 +602,7 @@ export const handlers = [
   }),
 
   // ---- Lab Results ----
-  http.post("*/results", async ({ request }) => {
+  http.post(api("/results"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -652,7 +658,7 @@ export const handlers = [
   }),
 
   // ---- Orders & Diagnostic Matching ----
-  http.post("*/orders", async ({ request }) => {
+  http.post(api("/orders"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -684,7 +690,7 @@ export const handlers = [
     return HttpResponse.json(order, { status: 201 });
   }),
 
-  http.post("*/intelligence/match", async ({ request }) => {
+  http.post(api("/intelligence/match"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -709,7 +715,7 @@ export const handlers = [
   }),
 
   // ---- Clinician Decisions ----
-  http.post("*/decisions", async ({ request }) => {
+  http.post(api("/decisions"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -725,7 +731,7 @@ export const handlers = [
   }),
 
   // ---- Impact & Audit ----
-  http.get("*/impact", async ({ request }) => {
+  http.get(api("/impact"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -735,7 +741,7 @@ export const handlers = [
     return HttpResponse.json(computeMockImpact());
   }),
 
-  http.get("*/audit", async ({ request }) => {
+  http.get(api("/audit"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -772,7 +778,7 @@ export const handlers = [
     return HttpResponse.json({ events });
   }),
 
-  http.post("*/demo/reset", async ({ request }) => {
+  http.post(api("/demo/reset"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
@@ -784,7 +790,7 @@ export const handlers = [
   }),
 
   // ---- P1 Document Extraction Preview ----
-  http.post("*/documents/extract", async ({ request }) => {
+  http.post(api("/documents/extract"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));
     if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });

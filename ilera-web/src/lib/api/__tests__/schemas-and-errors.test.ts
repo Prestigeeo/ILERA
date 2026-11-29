@@ -8,6 +8,7 @@ import {
   StaffSchema,
 } from "../schemas";
 import { mapHttpError, mapNetworkError } from "../errors";
+import { handlers } from "@/lib/mocks/handlers";
 import { DEMO_ACCOUNTS, createSeedPatients, createSeedResults } from "@/lib/mocks/fixtures/seed";
 import { computeMockImpact, computeMockMatch } from "@/lib/mocks/store";
 
@@ -77,5 +78,15 @@ describe("Central HTTP error mapper", () => {
     expect(err422.fieldErrors?.dob).toBe("Invalid date");
     expect(mapHttpError(503, null, "/intelligence/match").isServiceUnavailable).toBe(true);
     expect(mapNetworkError("/impact").isServiceUnavailable).toBe(true);
+  });
+});
+
+describe("MSW handler origin scoping", () => {
+  it("never intercepts Next.js frontend routes on localhost:3000", () => {
+    const paths = handlers.map((h) => String(h.info.path));
+    for (const p of paths) {
+      expect(p.startsWith("http://localhost:8000/")).toBe(true);
+      expect(p.startsWith("*/")).toBe(false);
+    }
   });
 });
