@@ -1,8 +1,8 @@
-name: ILERA Intelligence CI
+name: ILERA Intelligence & Frontend CI
 
 on:
   push:
-    branches: ["main", "develop"]
+    branches: ["main", "develop", "frontend"]
   pull_request:
     branches: ["main", "develop"]
 
@@ -19,27 +19,24 @@ jobs:
           python-version: "3.12"
 
       - name: Install package and dev dependencies
-        working-directory: ilera-intelligence
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
       - name: Lint and format check (Ruff)
-        working-directory: ilera-intelligence
         run: |
           ruff check src tests scripts
           ruff format --check src tests scripts
 
       - name: Static type check (Mypy)
-        working-directory: ilera-intelligence
         run: mypy src
 
       - name: Run full test suite with coverage
-        working-directory: ilera-intelligence
         run: pytest -v --cov=ilera_intelligence --cov-report=term-missing
 
       - name: Run evaluation smoke benchmark
-        working-directory: ilera-intelligence
+        env:
+          PYTHONPATH: src
         run: python scripts/run_evaluations.py
 
   container-build:
@@ -50,5 +47,34 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Docker image
-        working-directory: ilera-intelligence
         run: docker build -t ilera-intelligence:ci .
+
+  frontend-quality-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ilera-web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: ilera-web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint, typecheck, and unit/access-isolation tests
+        run: npm run check
+
+      - name: Production build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+          NEXT_PUBLIC_USE_MOCKS: "true"
+          NEXT_PUBLIC_APPROVAL_METHOD: otp
+          NEXT_PUBLIC_DEMO_MODE: "true"
+        run: npm run build
