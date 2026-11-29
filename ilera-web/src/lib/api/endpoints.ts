@@ -309,23 +309,36 @@ export async function reverseDecision(decisionId: string, reason: string, idempo
   });
 }
 
-export async function getAuditTrail(filters?: {
+export async function getDecisionHistory(orderId: string) {
+  return apiRequest(`/orders/${encodeURIComponent(orderId)}/decisions`, {
+    method: "GET",
+    schema: z.object({ decisions: z.array(DecisionRecordSchema), changes: z.array(z.unknown()) }),
+  });
+}
+
+export async function getAuditPage(filters?: {
   action?: string;
   actor?: string;
   from?: string;
   to?: string;
-}): Promise<AuditEvent[]> {
+  cursor?: string;
+}) {
   const params = new URLSearchParams();
   if (filters?.action) params.set("action", filters.action);
   if (filters?.actor) params.set("actor", filters.actor);
   if (filters?.from) params.set("from", filters.from);
   if (filters?.to) params.set("to", filters.to);
+  if (filters?.cursor) params.set("cursor", filters.cursor);
   const qs = params.toString();
   const res = await apiRequest(`/audit${qs ? `?${qs}` : ""}`, {
     method: "GET",
     schema: AuditTrailResponseSchema,
   });
-  return res.events;
+  return res;
+}
+
+export async function getAuditTrail(filters?: Parameters<typeof getAuditPage>[0]): Promise<AuditEvent[]> {
+  return (await getAuditPage(filters)).events;
 }
 
 export async function resetDemoData(): Promise<{ ok: boolean }> {

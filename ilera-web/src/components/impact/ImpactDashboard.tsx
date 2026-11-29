@@ -20,7 +20,7 @@ const LazyImpactCharts = dynamic(
 );
 
 const SHOW_DEMO_RESET =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 
 export function ImpactDashboard() {
   const { staff } = useAuth();

@@ -6,12 +6,13 @@ services:
     container_name: ilera-intelligence
     ports:
       - "8001:8001"
-    env_file:
-      - .env.example
     environment:
-      - ILERA_ENV=development
-      - ILERA_SYNTHETIC_ONLY=true
-      - ILERA_LOG_LEVEL=INFO
+      ILERA_ENV: development
+      ILERA_SYNTHETIC_ONLY: "true"
+      ILERA_LOG_LEVEL: INFO
+      ILERA_JWT_SECRET: ${ILERA_JWT_SECRET:-ilera-dev-jwt-secret-min-32-chars-change-in-production}
+      ILERA_JWT_ISSUER: ilera-core-backend
+      ILERA_JWT_AUDIENCE: ilera-intelligence
     deploy:
       resources:
         limits:
@@ -19,13 +20,56 @@ services:
           memory: 1024M
     restart: unless-stopped
     healthcheck:
-      test:
-        [
-          "CMD",
-          "python",
-          "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=3)",
-        ]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3
+
+  ilera-core:
+    build:
+      context: .
+      dockerfile: core-backend/Dockerfile
+    container_name: ilera-core
+    ports:
+      - "8000:8000"
+    environment:
+      ILERA_CORE_DATABASE_PATH: /app/var/ilera-demo.sqlite3
+      ILERA_CORE_REFERENCE_DATA_DIR: /app/data/reference
+      ILERA_CORE_INTELLIGENCE_BASE_URL: http://ilera-intelligence:8001
+      ILERA_CORE_INTELLIGENCE_JWT_SECRET: ${ILERA_JWT_SECRET:-ilera-dev-jwt-secret-min-32-chars-change-in-production}
+      ILERA_CORE_INTELLIGENCE_JWT_ISSUER: ilera-core-backend
+      ILERA_CORE_INTELLIGENCE_JWT_AUDIENCE: ilera-intelligence
+      ILERA_CORE_ALLOWED_ORIGINS: '["http://localhost:3000"]'
+      ILERA_CORE_DEMO_PASSWORD: ${ILERA_CORE_DEMO_PASSWORD:-SyntheticDemo-2026!}
+    volumes:
+      - core-data:/app/var
+    command: ["sh", "-c", "python -m ilera_core.seed && uvicorn ilera_core.main:app --host 0.0.0.0 --port 8000"]
+    depends_on:
+      ilera-intelligence:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ilera-web:
+    build:
+      context: ./ilera-web
+      dockerfile: Dockerfile
+    container_name: ilera-web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_USE_MOCKS: "false"
+      NEXT_PUBLIC_APPROVAL_METHOD: otp
+      NEXT_PUBLIC_DEMO_MODE: "true"
+    depends_on:
+      ilera-core:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  core-data:

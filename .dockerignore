@@ -9,3 +9,8 @@ tests/
 evaluation/reports/
 notebooks/
 *.pyc
+ilera-web/
+core-backend/var/
+**/.env
+**/.env.local
+**/node_modules/

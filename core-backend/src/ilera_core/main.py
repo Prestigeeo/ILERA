@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from ilera_core.audit import audit_router
 from ilera_core.clinical import clinical_router
 from ilera_core.config import Settings
 from ilera_core.db import Database
@@ -252,6 +253,7 @@ def create_app(
         return {"ok": True}
 
     app.include_router(identity_router(database, current_staff, clock))
+    app.include_router(audit_router(database, current_staff, clock))
     app.include_router(grants_router(database, current_staff, clock))
     app.include_router(clinical_router(database, current_staff, clock))
     app.include_router(orders_router(database, current_staff, clock, intelligence))

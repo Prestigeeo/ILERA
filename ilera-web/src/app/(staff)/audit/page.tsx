@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, RefreshCw } from "lucide-react";
 import { RoleGuard } from "@/lib/auth/guard";
-import { getAuditTrail } from "@/lib/api/endpoints";
+import { getAuditPage } from "@/lib/api/endpoints";
 import { formatRoleLabel } from "@/lib/auth/roles";
 import { formatDateTime } from "@/lib/format/date";
 import { Badge, Banner, Button, EmptyState, Input, Select, Skeleton } from "@/components/ui";
@@ -32,10 +32,11 @@ function AuditTrailContent() {
   const [actor, setActor] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [cursor, setCursor] = useState("");
 
   const auditQuery = useQuery({
-    queryKey: ["audit", action, actor, from, to],
-    queryFn: () => getAuditTrail({ action, actor, from, to }),
+    queryKey: ["audit", action, actor, from, to, cursor],
+    queryFn: () => getAuditPage({ action, actor, from, to, cursor }),
   });
 
   return (
@@ -44,7 +45,7 @@ function AuditTrailContent() {
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold text-[var(--ink)]">Audit trail</h1>
           <p className="text-[15px] text-[var(--muted)]">
-            Every scan, access request, approval, denial, history view, decision, and revocation is recorded. Patient IDs are masked and no clinical result values appear here.
+            Recorded activity for your facility. Patient IDs are masked; clinical values and decision notes are omitted. Date filters use UTC. Staff names and roles reflect the current staff directory.
           </p>
         </div>
 
@@ -66,27 +67,27 @@ function AuditTrailContent() {
         <Select
           label="Action"
           value={action}
-          onChange={(e) => setAction(e.target.value)}
+          onChange={(e) => { setAction(e.target.value); setCursor(""); }}
           options={ACTION_OPTIONS}
         />
         <Input
           label="Actor name"
           autoComplete="off"
           value={actor}
-          onChange={(e) => setActor(e.target.value)}
+          onChange={(e) => { setActor(e.target.value); setCursor(""); }}
           placeholder="Filter by staff name"
         />
         <Input
           label="From date"
           type="date"
           value={from}
-          onChange={(e) => setFrom(e.target.value)}
+          onChange={(e) => { setFrom(e.target.value); setCursor(""); }}
         />
         <Input
           label="To date"
           type="date"
           value={to}
-          onChange={(e) => setTo(e.target.value)}
+          onChange={(e) => { setTo(e.target.value); setCursor(""); }}
         />
       </section>
 
@@ -103,7 +104,7 @@ function AuditTrailContent() {
       )}
 
       {!auditQuery.isLoading && !auditQuery.error && auditQuery.data && (
-        auditQuery.data.length === 0 ? (
+        auditQuery.data.events.length === 0 ? (
           <EmptyState
             icon={<ClipboardList className="h-5 w-5" />}
             title="No audit events match your filters"
@@ -122,7 +123,7 @@ function AuditTrailContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">
-                {auditQuery.data.map((evt) => (
+                {auditQuery.data.events.map((evt) => (
                   <tr key={evt.event_id} className="hover:bg-[var(--chalk)]/50">
                     <td className="px-4 py-3 text-sm text-[var(--muted)] whitespace-nowrap">
                       {formatDateTime(evt.timestamp)}
@@ -149,6 +150,12 @@ function AuditTrailContent() {
           </div>
         )
       )}
+      <div className="flex gap-3">
+        {cursor && <Button variant="secondary" onClick={() => setCursor("")}>Latest events</Button>}
+        {auditQuery.data?.next_cursor && (
+          <Button variant="secondary" onClick={() => setCursor(auditQuery.data!.next_cursor!)}>Older events</Button>
+        )}
+      </div>
     </div>
   );
 }

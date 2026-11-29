@@ -73,7 +73,7 @@ export interface NavItem {
 export const STAFF_NAV_ITEMS: NavItem[] = [
   { href: "/check-in", label: "Check-in & scan", capability: "SCAN_AND_ENCOUNTER" },
   { href: "/patients/new", label: "Enroll patient", capability: "ENROLL_AND_CARD" },
-  { href: "/patients/ILR-4829-K2M1", label: "Patient hub", capability: "REQUEST_ACCESS" },
+  { href: "/patients/find", label: "Patient hub", capability: "REQUEST_ACCESS" },
   { href: "/dashboard", label: "Impact dashboard", capability: "IMPACT_AND_AUDIT" },
   { href: "/audit", label: "Audit trail", capability: "IMPACT_AND_AUDIT" },
 ];
@@ -89,7 +89,7 @@ export function getDefaultRouteForRole(role: Role): string {
     case "CLINICIAN":
       return "/check-in";
     case "LAB_PERSONNEL":
-      return "/patients/ILR-4829-K2M1";
+      return "/patients/find";
     case "FACILITY_ADMIN":
       return "/dashboard";
   }

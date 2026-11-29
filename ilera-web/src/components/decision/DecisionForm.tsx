@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
-import { submitDecision } from "@/lib/api/endpoints";
+import { correctDecision, submitDecision } from "@/lib/api/endpoints";
 import { isApiError } from "@/lib/api/errors";
 import { generateUuid } from "@/lib/format/ids";
 import { formatDateTime } from "@/lib/format/date";
@@ -23,6 +23,7 @@ export interface DecisionFormProps {
   selectedResultId?: string;
   initialOutcome?: DecisionOutcome | null;
   onSaved?: (record: DecisionRecord) => void;
+  correction?: { decisionId: string; reason: string };
 }
 
 function outcomeLabel(outcome: DecisionOutcome): string {
@@ -44,6 +45,7 @@ export function DecisionForm({
   selectedResultId,
   initialOutcome = null,
   onSaved,
+  correction,
 }: DecisionFormProps) {
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
@@ -68,6 +70,10 @@ export function DecisionForm({
 
     setValidationError(null);
     setSubmitError(null);
+    if (correction && correction.reason.trim().length < 3) {
+      setValidationError("Enter a reason for the correction before saving.");
+      return;
+    }
 
     if (!outcome) {
       setValidationError("Select a clinician decision outcome before saving.");
@@ -113,7 +119,10 @@ export function DecisionForm({
 
     setSubmitting(true);
     try {
-      const record = await submitDecision(
+      const save = correction
+        ? (payload: Parameters<typeof submitDecision>[0], key: string) => correctDecision(correction.decisionId, payload, correction.reason, key)
+        : submitDecision;
+      const record = await save(
         {
           order_id: orderId,
           result_id: selectedResultId,

@@ -7,6 +7,22 @@ on:
     branches: ["main", "develop"]
 
 jobs:
+  core-backend-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install core and intelligence dependencies
+        run: pip install -c core-backend/requirements.lock -e ".[dev]" -e "./core-backend[dev]"
+      - name: Check core backend
+        working-directory: core-backend
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+          pytest -q
+
   quality-and-tests:
     runs-on: ubuntu-latest
     steps:
@@ -48,6 +64,9 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t ilera-intelligence:ci .
+
+      - name: Build core backend image with reference artifacts
+        run: docker build -f core-backend/Dockerfile -t ilera-core:ci .
 
   frontend-quality-and-build:
     runs-on: ubuntu-latest

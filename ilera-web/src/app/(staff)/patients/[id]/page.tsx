@@ -1,5 +1,7 @@
 "use client";
 
+import { DecisionReview } from "@/components/decision/DecisionReview";
+
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -268,7 +270,7 @@ function PatientHubInner() {
       id: "order-match",
       label: "Order & match",
       content: hasClinicalScope ? (
-        <MatchPanel patientId={patient.patient_id} />
+        <div className="space-y-5"><MatchPanel patientId={patient.patient_id} />{process.env.NEXT_PUBLIC_USE_MOCKS !== "true" && <DecisionReview />}</div>
       ) : (
         <EmptyState
           icon={<Lock className="h-5 w-5" />}
@@ -281,7 +283,9 @@ function PatientHubInner() {
     tabs.push({
       id: "upload-report",
       label: "Upload report (P1)",
-      content: hasClinicalScope ? (
+      content: process.env.NEXT_PUBLIC_USE_MOCKS !== "true" ? (
+        <Banner tone="info">Document extraction is planned for step 8. Enter verified synthetic results through the lab workflow.</Banner>
+      ) : hasClinicalScope ? (
         <DocumentExtractionPanel patientId={patient.patient_id} />
       ) : (
         <EmptyState

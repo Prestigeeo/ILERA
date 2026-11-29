@@ -273,6 +273,7 @@ export const AuditEventSchema = z.object({
 
 export const AuditTrailResponseSchema = z.object({
   events: z.array(AuditEventSchema),
+  next_cursor: z.string().nullable().optional(),
 });
 
 export const CardIssueResponseSchema = z.object({
