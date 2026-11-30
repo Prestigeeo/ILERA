@@ -29,16 +29,31 @@ Open `http://localhost:3000`.
 | `NEXT_PUBLIC_APPROVAL_METHOD` | `otp` | Patient approval UX mode (`otp` simulated 6-digit code or `portal`) |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | Shows demo facility switcher & admin seed-reset action |
 
-### Mock Mode vs. Real Backend
+### Mock Mode vs. Live Supabase Backend
 
-Switching from standalone mocks to AY's live backend requires **only** setting:
+Switching from standalone MSW mocks to the live **Supabase-backed Next.js API** requires:
+
+1. Running [`../supabase/migrations/20261130000001_initial_ilera_schema.sql`](../supabase/migrations/20261130000001_initial_ilera_schema.sql) in your Supabase SQL Editor.
+2. Setting your Supabase credentials in `.env.local`:
 
 ```env
 NEXT_PUBLIC_USE_MOCKS=false
-NEXT_PUBLIC_API_BASE_URL=https://your-backend-url
+NEXT_PUBLIC_API_BASE_URL=/api
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
 
-Assumed endpoint details to align during backend integration are tracked in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
+3. Provisioning demo auth users & synthetic seed records and verifying end-to-end:
+
+```bash
+npm run supabase:seed
+npm run dev
+# In a second terminal:
+npm run supabase:verify
+```
+
+Full setup details are documented in [`../docs/runbooks/supabase-setup.md`](../docs/runbooks/supabase-setup.md). Assumed endpoint details are tracked in [docs/OPEN_QUESTIONS.md](./docs/OPEN_QUESTIONS.md).
 
 ---
 
