@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/(dashboard|patients|check-in|audit|card|patient)/:path*",
+        source: "/(dashboard|patients|check-in|audit|card|patient|api)/:path*",
         headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
       },
     ];

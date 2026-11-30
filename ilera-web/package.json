@@ -11,10 +11,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "supabase:seed": "node scripts/seed-supabase.mjs",
+    "supabase:verify": "node scripts/verify-supabase.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^1.84.0",
