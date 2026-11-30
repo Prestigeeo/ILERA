@@ -1,14 +1,13 @@
-# Render Blueprint for ILERA Backend Services (Option A: Vercel Frontend + Render Backends)
+# Render Blueprint for ILERA Backend Services ($0 Free Tier + Vercel Frontend)
 services:
-  - type: pserv
+  - type: web
     name: ilera-intelligence
     runtime: docker
     dockerContext: .
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
+    healthCheckPath: /health/live
     envVars:
-      - key: PORT
-        value: "8001"
       - key: ILERA_ENV
         value: staging
       - key: ILERA_SYNTHETIC_ONLY
@@ -27,12 +26,8 @@ services:
     runtime: docker
     dockerContext: .
     dockerfilePath: ./core-backend/Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /health/ready
-    disk:
-      name: ilera-core-data
-      mountPath: /app/var
-      sizeGB: 1
     envVars:
       - key: ILERA_CORE_DATABASE_PATH
         value: /app/var/ilera-demo.sqlite3
@@ -42,8 +37,10 @@ services:
         value: "true"
       - key: ILERA_CORE_EXPOSE_STAFF_OTP
         value: "false"
+      - key: ILERA_CORE_INTELLIGENCE_TIMEOUT_SECONDS
+        value: "45"
       - key: ILERA_CORE_INTELLIGENCE_BASE_URL
-        value: http://ilera-intelligence:8001
+        sync: false
       - key: ILERA_CORE_INTELLIGENCE_JWT_ISSUER
         value: ilera-core-backend
       - key: ILERA_CORE_INTELLIGENCE_JWT_AUDIENCE

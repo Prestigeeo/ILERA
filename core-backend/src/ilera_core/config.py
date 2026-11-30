@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     login_limit: int = Field(default=10, ge=1, le=100)
     login_window_seconds: int = Field(default=300, ge=60, le=3600)
     intelligence_base_url: str = "http://127.0.0.1:8001"
-    intelligence_timeout_seconds: float = Field(default=1.5, gt=0, le=10)
+    intelligence_timeout_seconds: float = Field(default=1.5, gt=0, le=60)
     intelligence_jwt_secret: SecretStr | None = None
     intelligence_jwt_issuer: str = "ilera-core-backend"
     intelligence_jwt_audience: str = "ilera-intelligence"

@@ -1,13 +1,14 @@
-# ILERA Deployment Guide (Vercel + Render)
+# ILERA Deployment Guide (Vercel + Render Free Tier)
 
-This guide deploys **ILERA** using:
+This guide deploys **ILERA** at **\$0/month** (no credit card required) using:
 * **Vercel** for the Next.js frontend (`ilera-web`) with a first-party `/api/backend/*` proxy so `SameSite=Strict` staff and patient cookies work across all browsers.
-* **Render** for the two Python FastAPI backend containers (`ilera-core` + `ilera-intelligence`) via the included [render.yaml](./render.yaml) Blueprint.
+* **Render Free Tier** for the two Python FastAPI backend containers (`ilera-core` + `ilera-intelligence`) via [render.yaml](./render.yaml).
+
+> **Free-tier notes:** Render Free services spin down after 15 minutes of inactivity (~30–50s wake-up on the first request), and local SQLite resets back to the freshly seeded hospital staff accounts (`OAUTHC` & `Seventh-day Adventist Hospital`) whenever the container restarts. To persist patient data across restarts later, either upgrade `ilera-core` to Starter + Persistent Disk or connect Supabase Postgres.
 
 ---
 
 ## Step 1 — Push Repository to GitHub
-Your git repository lives inside `ilera-intelligence/` (connected to `https://github.com/Prestigeeo/ILERA.git`):
 ```bash
 cd /Users/prestige/Workspace/ILERA/ilera-intelligence
 git push origin main
@@ -15,24 +16,29 @@ git push origin main
 
 ---
 
-## Step 2 — Deploy Backends on Render (`render.yaml`)
-1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
-2. Connect your `Prestigeeo/ILERA` GitHub repository — Render will automatically detect `render.yaml` and create two services:
-   * **`ilera-intelligence`** (Private Service, internal URL `http://ilera-intelligence:8001`)
-   * **`ilera-core`** (Public Web Service with a 1 GB persistent disk at `/app/var`)
-3. When prompted for secret environment variables, set:
-   * **`ILERA_JWT_SECRET`** (on `ilera-intelligence`) & **`ILERA_CORE_INTELLIGENCE_JWT_SECRET`** (on `ilera-core`): **Use the exact same random 32+ character string for both!**
-     *(Generate one locally with: `openssl rand -hex 32`)*
-   * **`ILERA_CORE_DEMO_PASSWORD`** (on `ilera-core`): Initial password for seeded staff accounts (12+ chars, e.g. `IleraProdPass2026!`)
-   * **`ILERA_CORE_ALLOWED_ORIGINS`** (on `ilera-core`): Temporarily `["http://localhost:3000"]` (you'll update this to your Vercel URL in Step 4).
-4. Wait for both services to turn **Live** and copy your `ilera-core` URL (e.g., `https://ilera-core.onrender.com`).
-
-*(Note: If you want to deploy on Render's free tier without a private service or persistent disk, deploy `ilera-intelligence` as a regular Web Service and set `ILERA_CORE_INTELLIGENCE_BASE_URL` to its public `https://...onrender.com` URL. Just keep in mind Render's free tier wipes local SQLite files on redeploy/sleep — Starter plan with a persistent disk is strongly recommended for SQLite.)*
+## Step 2 — Deploy Backends on Render (Free Tier)
+1. Generate one shared 64-char JWT secret locally (use the **exact same value** for both services):
+   ```bash
+   openssl rand -hex 32
+   ```
+2. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint** → select **`Prestigeeo/ILERA`**.
+3. Render detects `render.yaml` and creates two **Free** web services:
+   * **`ilera-intelligence`**
+   * **`ilera-core`**
+4. Fill in the prompted environment variables:
+   * **`ILERA_JWT_SECRET`** (`ilera-intelligence`): paste your generated secret
+   * **`ILERA_CORE_INTELLIGENCE_JWT_SECRET`** (`ilera-core`): paste the **exact same** secret
+   * **`ILERA_CORE_DEMO_PASSWORD`** (`ilera-core`): 12+ char staff password (e.g. `IleraProdPass2026!`)
+   * **`ILERA_CORE_INTELLIGENCE_BASE_URL`** (`ilera-core`): temporarily `https://ilera-intelligence.onrender.com` (check the exact URL once `ilera-intelligence` finishes deploying)
+   * **`ILERA_CORE_ALLOWED_ORIGINS`** (`ilera-core`): temporarily `["http://localhost:3000"]`
+5. Once both services turn **Live**:
+   * Check **`ilera-intelligence`**'s actual URL (e.g., `https://ilera-intelligence-xxxx.onrender.com`). If it differs from what you entered, update **`ILERA_CORE_INTELLIGENCE_BASE_URL`** on `ilera-core`.
+   * Copy **`ilera-core`**'s URL (e.g., `https://ilera-core-xxxx.onrender.com`, no trailing slash).
 
 ---
 
 ## Step 3 — Deploy Frontend on Vercel (`ilera-web`)
-1. Go to [vercel.com/new](https://vercel.com/new) and import `Prestigeeo/ILERA`.
+1. Go to [vercel.com/new](https://vercel.com/new) and import **`Prestigeeo/ILERA`**.
 2. Under **Root Directory**, click **Edit** and select:
    ```
    ilera-web
@@ -45,7 +51,7 @@ git push origin main
    | `NEXT_PUBLIC_USE_MOCKS` | `false` |
    | `NEXT_PUBLIC_DEMO_MODE` | `false` |
    | `NEXT_PUBLIC_APPROVAL_METHOD` | `otp` |
-4. Click **Deploy** and copy your live Vercel URL (e.g., `https://ilera-health.vercel.app`).
+4. Click **Deploy** and copy your live Vercel URL (e.g., `https://ilera-xxxx.vercel.app`).
 
 ---
 
@@ -53,9 +59,8 @@ git push origin main
 1. Go back to **Render** → **`ilera-core`** → **Environment**.
 2. Update **`ILERA_CORE_ALLOWED_ORIGINS`** to your live Vercel URL (JSON array format, no trailing slash):
    ```json
-   ["https://ilera-health.vercel.app"]
+   ["https://<your-vercel-domain>.vercel.app"]
    ```
-   *(If you later attach a custom domain like `https://app.ilerahealth.org`, add it to this array too: `["https://ilera-health.vercel.app","https://app.ilerahealth.org"]`.)*
 3. Click **Save Changes** — Render will redeploy `ilera-core` automatically.
 
 ---
