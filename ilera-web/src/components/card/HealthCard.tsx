@@ -3,6 +3,7 @@
 import React from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatClinicalDate } from "@/lib/format/date";
+import { IleraLogo } from "@/components/brand/IleraLogo";
 import type { CardStatus } from "@/types/domain";
 
 export interface HealthCardProps {
@@ -13,6 +14,7 @@ export interface HealthCardProps {
   issuerFacility: string;
   issuedAt: string;
   cardStatus: CardStatus;
+  facePhotoData?: string | null;
 }
 
 /**
@@ -27,6 +29,7 @@ export function HealthCard({
   issuerFacility,
   issuedAt,
   cardStatus,
+  facePhotoData,
 }: HealthCardProps) {
   const isRevoked = cardStatus === "REVOKED";
 
@@ -46,10 +49,8 @@ export function HealthCard({
 
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="font-display text-[17px] font-bold tracking-[0.08em] leading-none text-white">
-              ILERA
-            </div>
-            <p className="mt-1 text-[8.5px] font-medium tracking-wide text-white/80">
+            <IleraLogo size="sm" variant="inverted" />
+            <p className="mt-1 text-[8px] font-medium tracking-wide text-white/75">
               One patient. One card. Connected care.
             </p>
           </div>
@@ -60,20 +61,31 @@ export function HealthCard({
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <div>
-            <div className="text-[7.5px] font-medium text-white/70">Patient name</div>
-            <div className="font-display text-[14px] font-semibold leading-tight text-white truncate">
-              {patientName}
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div>
+              <div className="text-[7.5px] font-medium text-white/70">Patient name</div>
+              <div className="font-display text-[14px] font-semibold leading-tight text-white truncate">
+                {patientName}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-[7.5px] font-medium text-white/70">Health ID</div>
+              <div className="font-mono text-[13px] font-semibold tracking-[0.06em] text-white">
+                {healthId}
+              </div>
             </div>
           </div>
 
-          <div>
-            <div className="text-[7.5px] font-medium text-white/70">Health ID</div>
-            <div className="font-mono text-[13px] font-semibold tracking-[0.06em] text-white">
-              {healthId}
-            </div>
-          </div>
+          {facePhotoData && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={facePhotoData}
+              alt={`${patientName} portrait`}
+              className="h-[16mm] w-[14mm] shrink-0 rounded-[2mm] border border-white/30 object-cover"
+            />
+          )}
         </div>
 
         <div className="flex items-end justify-between gap-2 border-t border-white/20 pt-1.5 text-[8px] text-white/85">

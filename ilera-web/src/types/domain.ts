@@ -22,6 +22,9 @@ export interface Patient {
   phone?: string;
   address?: string;
   next_of_kin?: string;
+  face_photo_data?: string | null;
+  biometric_hash?: string | null;
+  biometric_finger?: string | null;
   card_ref: string; // opaque, NOT a token
   card_status: CardStatus;
   issued_at: string;
@@ -37,6 +40,15 @@ export interface MinimalPatientIdentity {
   card_status: CardStatus;
   issuer_facility: string;
   issued_at: string;
+}
+
+export interface EmergencySearchCandidate {
+  patient_id: string;
+  masked_id: string;
+  name: string;
+  age_band: string;
+  issuer_facility: string;
+  face_photo_data?: string | null;
 }
 
 export interface DuplicateCandidate {
@@ -80,6 +92,8 @@ export interface AccessGrant {
   server_time?: string;
   simulated_otp?: string; // only present in simulated OTP demo mode
   created_at?: string;
+  is_emergency?: boolean;
+  emergency_reason?: string | null;
 }
 
 export interface DiagnosticResult {
@@ -97,6 +111,9 @@ export interface DiagnosticResult {
   unit?: string;
   report?: string;
   specimen?: string;
+  attachment_name?: string | null;
+  attachment_mime?: string | null;
+  attachment_data?: string | null;
   source: string; // facility name
   verification_status: "VERIFIED" | "UNVERIFIED";
   recorded_at?: string;
@@ -191,6 +208,13 @@ export interface DecisionBreakdown {
   rejected_prior_result: number;
 }
 
+export interface FacilityOverview {
+  enrolled_patients: number;
+  total_visits: number;
+  verified_lab_results: number;
+  emergency_access_count?: number;
+}
+
 export interface ImpactResponse {
   metrics: ImpactMetric[];
   confirmed_avoided_tests: number;
@@ -198,6 +222,7 @@ export interface ImpactResponse {
   override_count: number;
   registration_comparison?: RegistrationComparison;
   decision_breakdown?: DecisionBreakdown;
+  facility_overview?: FacilityOverview | null;
   updated_at?: string;
 }
 
@@ -205,9 +230,13 @@ export interface Encounter {
   encounter_id: string;
   patient_id: string;
   facility_id: string;
+  facility_name?: string | null;
   visit_type: string;
   department: string;
   presenting_complaint: string;
+  diagnosis?: string | null;
+  clinical_notes?: string | null;
+  prescriptions?: string[];
   created_at: string;
   registration_duration_seconds?: number;
   registration_mode?: "card_assisted" | "manual_reentry";
@@ -242,6 +271,7 @@ export interface PatientSummaryResponse {
     address?: string;
   };
   results: DiagnosticResult[];
+  visits?: Encounter[];
   summary_items?: GroundedSummaryItem[];
   missing_information?: string[];
   conflicting_information?: string[];
@@ -256,6 +286,32 @@ export interface AuditEvent {
   facility_name: string;
   action: string;
   target_patient_masked: string;
+}
+
+export interface PatientPortalGrant {
+  grant_id: string;
+  patient_id: string;
+  facility_id: string;
+  facility_name: string;
+  actor_id: string;
+  actor_name: string;
+  actor_role: Role;
+  scope: GrantScope[];
+  purpose: string;
+  status: GrantStatus;
+  created_at: string;
+  expires_at?: string | null;
+  server_time: string;
+  approval_code?: string | null;
+  is_emergency?: boolean;
+  emergency_reason?: string | null;
+}
+
+export interface PatientPortalRecords {
+  patient: Patient;
+  visits: Encounter[];
+  results: DiagnosticResult[];
+  access_requests: PatientPortalGrant[];
 }
 
 export interface ExtractedDocumentField {

@@ -11,6 +11,10 @@ import { enrollPatient, issueCard } from "@/lib/api/endpoints";
 import { isApiError } from "@/lib/api/errors";
 import { isFutureDate } from "@/lib/format/date";
 import { HealthCard } from "@/components/card/HealthCard";
+import {
+  BiometricCapturePanel,
+  type BiometricCaptureValue,
+} from "@/components/enrollment/BiometricCapturePanel";
 import { Banner, Button, Checkbox, Input, Select, Textarea, useToast } from "@/components/ui";
 import type { DuplicateCandidate, Patient } from "@/types/domain";
 
@@ -21,7 +25,7 @@ const enrollmentSchema = z.object({
     .min(1, "Enter date of birth.")
     .refine((v) => !isFutureDate(v), "Date of birth cannot be in the future."),
   sex: z.string().min(1, "Select sex."),
-  phone: z.string().trim().min(7, "Enter a synthetic phone number."),
+  phone: z.string().trim().min(7, "Enter a valid phone number."),
   address: z.string().trim().min(3, "Enter area or address."),
   next_of_kin: z.string().trim().optional(),
 });
@@ -42,6 +46,11 @@ function EnrollmentContent() {
   const [overrideConfirmed, setOverrideConfirmed] = useState(false);
   const [overrideReason, setOverrideReason] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [biometrics, setBiometrics] = useState<BiometricCaptureValue>({
+    facePhotoData: null,
+    biometricHash: null,
+    biometricFinger: "Right Index",
+  });
 
   const {
     register,
@@ -73,6 +82,9 @@ function EnrollmentContent() {
         phone: values.phone,
         address: values.address,
         next_of_kin: values.next_of_kin || undefined,
+        face_photo_data: biometrics.facePhotoData,
+        biometric_hash: biometrics.biometricHash,
+        biometric_finger: biometrics.biometricHash ? biometrics.biometricFinger : null,
         override_duplicate: Boolean(override),
         duplicate_override_reason: override?.reason,
       });
@@ -154,7 +166,11 @@ function EnrollmentContent() {
             </Button>
           </div>
 
-          {submitError && <Banner tone="danger">{submitError}</Banner>}
+          {submitError && (
+        <Banner tone="danger" onDismiss={() => setSubmitError(null)}>
+          {submitError}
+        </Banner>
+      )}
 
           {!issuedCardRef ? (
             <div className="flex flex-wrap gap-3">
@@ -179,16 +195,17 @@ function EnrollmentContent() {
                   patientName={enrolledPatient.name}
                   healthId={enrolledPatient.patient_id}
                   cardRef={issuedCardRef}
-                  issuerFacility={issuerFacility ?? "Hospital A (Synthetic)"}
+                  issuerFacility={issuerFacility ?? ""}
                   issuedAt={issuedAt ?? enrolledPatient.issued_at}
                   cardStatus="ACTIVE"
+                  facePhotoData={enrolledPatient.face_photo_data ?? biometrics.facePhotoData}
                 />
                 <HealthCard
                   side="back"
                   patientName={enrolledPatient.name}
                   healthId={enrolledPatient.patient_id}
                   cardRef={issuedCardRef}
-                  issuerFacility={issuerFacility ?? "Hospital A (Synthetic)"}
+                  issuerFacility={issuerFacility ?? ""}
                   issuedAt={issuedAt ?? enrolledPatient.issued_at}
                   cardStatus="ACTIVE"
                 />
@@ -212,14 +229,15 @@ function EnrollmentContent() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-[var(--ink)]">Enroll synthetic patient</h1>
-        <p className="text-[15px] text-[var(--muted)]">
-          Enter synthetic patient details only. Do not enter real patient names or real phone numbers.
-        </p>
+      <header>
+        <h1 className="text-2xl font-semibold text-[var(--ink)]">Enroll new patient</h1>
       </header>
 
-      {submitError && <Banner tone="danger">{submitError}</Banner>}
+      {submitError && (
+        <Banner tone="danger" onDismiss={() => setSubmitError(null)}>
+          {submitError}
+        </Banner>
+      )}
 
       {duplicates && pendingValues && (
         <section
@@ -300,10 +318,10 @@ function EnrollmentContent() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Input
-              label="Full name (synthetic)"
+              label="Full name"
               required
               autoComplete="off"
-              placeholder="Tunde Adeyemi (Synthetic)"
+              placeholder="e.g. Tunde Adeyemi"
               error={errors.name?.message}
               {...register("name")}
             />
@@ -332,42 +350,39 @@ function EnrollmentContent() {
           />
 
           <Input
-            label="Phone number (synthetic)"
+            label="Phone number"
             required
             autoComplete="off"
-            placeholder="0800-000-0303"
+            placeholder="e.g. 0800-000-0303"
             error={errors.phone?.message}
             {...register("phone")}
           />
 
           <Input
-            label="Area / Address (synthetic)"
+            label="Area / Address"
             required
             autoComplete="off"
-            placeholder="12 Demo Crescent, Ikeja"
+            placeholder="e.g. 14 Mayfair Road, Ile-Ife, Osun State"
             error={errors.address?.message}
             {...register("address")}
           />
 
           <div className="sm:col-span-2">
             <Input
-              label="Next of kin (optional, synthetic)"
+              label="Next of kin (optional)"
               autoComplete="off"
-              placeholder="Sola Adeyemi (Synthetic)"
+              placeholder="e.g. Sola Adeyemi"
               error={errors.next_of_kin?.message}
               {...register("next_of_kin")}
             />
           </div>
+        </div>
 
-          {/* Optional patient photo: subject to team review per PRD §02 — disabled placeholder by default. */}
-          <div className="sm:col-span-2 rounded-[6px] border border-dashed border-[var(--line)] bg-[var(--chalk)] p-3.5">
-            <div className="text-sm font-medium text-[var(--muted)]">
-              Patient photograph (optional — pending team approval)
-            </div>
-            <p className="mt-0.5 text-xs text-[var(--muted)]">
-              Disabled by default in MVP until privacy review confirms photo policy.
-            </p>
-          </div>
+        <div className="space-y-2 border-t border-[var(--line)] pt-4">
+          <h2 className="text-sm font-semibold text-[var(--ink)]">
+            Identity verification (Face &amp; Biometrics)
+          </h2>
+          <BiometricCapturePanel value={biometrics} onChange={setBiometrics} />
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-[var(--line)] pt-4">

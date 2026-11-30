@@ -53,12 +53,48 @@ export function DecisionReview() {
   }
 
   return (
-    <section className="space-y-4 rounded-[12px] border border-[var(--line)] p-5">
-      <h3 className="text-lg font-semibold">Review or amend a saved decision</h3>
-      <p className="text-sm">Use the saved order ID. Only your own orders at this facility are available, with current patient approval. Corrections retain the original history; reversals remove the decision from impact totals.</p>
-      <Input label="Saved order ID" value={orderId} disabled={busy} onChange={(e) => { setOrderId(e.target.value); setHistory([]); setEditing(null); }} />
-      <Button disabled={!orderId.trim() || busy} loading={busy} onClick={() => void loadHistory()}>Load decision history</Button>
-      {message && <Banner tone="info">{message}</Banner>}
+    <section className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_1px_2px_rgba(14,47,42,0.04)]">
+      <h3 className="text-lg font-semibold text-[var(--ink)]">Review or amend a saved decision</h3>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex-1 min-w-[220px]">
+          <Input
+            label="Saved order ID"
+            value={orderId}
+            disabled={busy}
+            placeholder="ord_..."
+            onChange={(e) => {
+              setOrderId(e.target.value);
+              setHistory([]);
+              setEditing(null);
+              if (message) setMessage("");
+            }}
+          />
+        </div>
+        <Button disabled={!orderId.trim() || busy} loading={busy} onClick={() => void loadHistory()}>
+          Load decision history
+        </Button>
+        {(orderId || message || history.length > 0) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => {
+              setOrderId("");
+              setHistory([]);
+              setEditing(null);
+              setReason("");
+              setMessage("");
+            }}
+          >
+            Clear
+          </Button>
+        )}
+      </div>
+      {message && (
+        <Banner tone="info" onDismiss={() => setMessage("")}>
+          {message}
+        </Banner>
+      )}
       {history.map((item) => (
         <div key={item.decision_id} className="border-t border-[var(--line)] pt-3 text-sm">
           <p>{item.active ? "Active" : "History only"}: {item.outcome}</p>

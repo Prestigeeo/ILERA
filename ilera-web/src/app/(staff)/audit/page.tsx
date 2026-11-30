@@ -25,7 +25,77 @@ const ACTION_OPTIONS = [
   { value: "CLINICAL_HISTORY_VIEWED", label: "History viewed" },
   { value: "DIAGNOSTIC_MATCH_CHECKED", label: "Match checked" },
   { value: "DECISION_", label: "Clinician decisions" },
+  { value: "EMERGENCY_ACCESS", label: "Emergency access" },
 ];
+
+const ACTION_LABELS: Record<string, string> = {
+  PATIENT_ENROLLED: "Patient enrolled",
+  DUPLICATE_REVIEW_OVERRIDE: "Duplicate review override",
+  PATIENT_IDENTITY_RESOLVED: "Card / ID lookup",
+  PATIENT_DEMOGRAPHICS_READ: "Demographics viewed",
+  CARD_ISSUED: "Card issued",
+  CARD_SCANNED: "Card scanned",
+  CARD_REVOKED: "Card revoked",
+  CARD_REISSUED: "Card reissued",
+  ACCESS_REQUESTED: "Access requested",
+  ACCESS_REQUEST_CREATED_SIMULATED: "Access requested",
+  ACCESS_REQUEST_SUPERSEDED: "Access request superseded",
+  ACCESS_APPROVED: "Access approved",
+  ACCESS_APPROVED_SIMULATED: "Access approved",
+  ACCESS_DENIED: "Access denied",
+  ACCESS_DENIED_SIMULATED: "Access denied",
+  ACCESS_REVOKED: "Access revoked",
+  ACCESS_REVOKED_SIMULATED: "Access revoked",
+  ACCESS_OTP_REJECTED: "Approval code rejected",
+  ACCESS_OTP_LOCKED: "Approval code locked",
+  ENCOUNTER_CREATED: "Encounter created",
+  RESULT_SUBMITTED: "Lab result recorded",
+  DIAGNOSTIC_RESULT_RECORDED: "Lab result recorded",
+  DIAGNOSTIC_RESULT_READ: "Lab result viewed",
+  CLINICAL_HISTORY_VIEWED: "Clinical history viewed",
+  CLINICAL_HISTORY_READ: "Clinical history viewed",
+  DEMOGRAPHIC_SUMMARY_READ: "Demographics summary viewed",
+  TEST_ORDER_PROPOSED: "Diagnostic order proposed",
+  DIAGNOSTIC_MATCH_CHECKED: "Duplicate match checked",
+  HISTORICAL_MATCH_REQUESTED: "Duplicate match checked",
+  CLINICIAN_DECISION_RECORDED: "Clinical decision recorded",
+  CLINICIAN_DECISION_CORRECTED: "Clinical decision corrected",
+  CLINICIAN_DECISION_REVERSED: "Clinical decision reversed",
+  FACILITY_IMPACT_READ: "Operations dashboard viewed",
+  FACILITY_AUDIT_READ: "Audit trail viewed",
+  EMERGENCY_ACCESS_GRANTED: "Emergency access used",
+  EMERGENCY_PATIENT_SEARCH: "Emergency patient lookup",
+  STAFF_LOGIN: "Staff signed in",
+  STAFF_LOGOUT: "Staff signed out",
+};
+
+function formatAuditAction(action: string): string {
+  if (ACTION_LABELS[action]) return ACTION_LABELS[action]!;
+  return action
+    .replace(/_SIMULATED$/, "")
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/^\w/, (c) => c.toUpperCase());
+}
+
+function getAuditBadgeTone(action: string): "verified" | "danger" | "review" | "neutral" {
+  if (
+    action.includes("EMERGENCY") ||
+    action.includes("DENIED") ||
+    action.includes("REVOKED") ||
+    action.includes("LOCKED") ||
+    action.includes("REJECTED")
+  ) {
+    return "danger";
+  }
+  if (action.includes("OVERRIDE") || action.includes("CORRECTED") || action.includes("REVERSED")) {
+    return "review";
+  }
+  if (action.includes("APPROVED") || action.includes("ENROLLED") || action.includes("RECORDED") || action.includes("ISSUED")) {
+    return "verified";
+  }
+  return "neutral";
+}
 
 function AuditTrailContent() {
   const [action, setAction] = useState("");
@@ -41,12 +111,12 @@ function AuditTrailContent() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-5">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold text-[var(--ink)]">Audit trail</h1>
-          <p className="text-[15px] text-[var(--muted)]">
-            Recorded activity for your facility. Patient IDs are masked; clinical values and decision notes are omitted. Date filters use UTC. Staff names and roles reflect the current staff directory.
+          <p className="text-xs font-semibold tracking-wider text-[var(--primary)] uppercase">
+            Facility Administration
           </p>
+          <h1 className="text-2xl font-semibold text-[var(--ink)]">Audit trail</h1>
         </div>
 
         <Button
@@ -62,7 +132,7 @@ function AuditTrailContent() {
 
       <section
         aria-label="Audit trail filters"
-        className="grid gap-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(14,47,42,0.04)] sm:grid-cols-2 lg:grid-cols-4"
       >
         <Select
           label="Action"
@@ -111,7 +181,7 @@ function AuditTrailContent() {
             description="Adjust the action, actor, or date filters to view recorded activity."
           />
         ) : (
-          <div className="overflow-x-auto rounded-[12px] border border-[var(--line)] bg-[var(--surface)]">
+          <div className="overflow-x-auto rounded-[12px] border border-[var(--line)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(14,47,42,0.04)]">
             <table className="w-full border-collapse text-left text-[15px]">
               <thead>
                 <tr className="border-b border-[var(--line)] bg-[var(--chalk)] text-sm font-semibold text-[var(--ink)]">
@@ -119,7 +189,7 @@ function AuditTrailContent() {
                   <th scope="col" className="px-4 py-3">Actor</th>
                   <th scope="col" className="px-4 py-3">Facility</th>
                   <th scope="col" className="px-4 py-3">Action</th>
-                  <th scope="col" className="px-4 py-3">Target patient (masked)</th>
+                  <th scope="col" className="px-4 py-3">Target patient</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">
@@ -136,8 +206,8 @@ function AuditTrailContent() {
                     </td>
                     <td className="px-4 py-3 text-sm text-[var(--ink)]">{evt.facility_name}</td>
                     <td className="px-4 py-3">
-                      <Badge tone={evt.action.includes("DENIED") || evt.action.includes("REVOKED") ? "danger" : "neutral"}>
-                        {evt.action}
+                      <Badge tone={getAuditBadgeTone(evt.action)}>
+                        {formatAuditAction(evt.action)}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 font-mono text-sm text-[var(--ink)]">
@@ -162,7 +232,7 @@ function AuditTrailContent() {
 
 export default function AuditPage() {
   return (
-    <RoleGuard capability="IMPACT_AND_AUDIT">
+    <RoleGuard capability="FACILITY_GOVERNANCE">
       <AuditTrailContent />
     </RoleGuard>
   );

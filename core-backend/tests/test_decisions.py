@@ -51,7 +51,13 @@ def post(client, payload, key="decision-1"):
 
 
 def metrics(client):
+    me_res = client.get("/auth/me")
+    previous = me_res.json()["staff"]["email"] if me_res.status_code == 200 else None
+    if previous != "admin.b@ilera.demo":
+        login(client, "admin.b@ilera.demo")
     response = client.get("/impact")
+    if previous and previous != "admin.b@ilera.demo":
+        login(client, previous)
     assert response.status_code == 200, response.text
     data = response.json()
     return data, {m["key"]: m for m in data["metrics"]}
@@ -248,10 +254,11 @@ def test_roles_and_facility_impact_isolation(env):
     with database.connect() as connection:
         connection.execute("UPDATE staff SET facility_id='fac_hospital_a' WHERE staff_id='stf_admin_b'")
     assert client.get("/impact?facility_id=fac_hospital_b").json()["confirmed_avoided_tests"] == 0
-    for email in ["clerk.b@ilera.demo", "lab.a@ilera.demo"]:
+    for email in ["clerk.b@ilera.demo", "lab.a@ilera.demo", "clinician.b@ilera.demo"]:
         login(client, email)
         assert client.get("/impact").status_code == 403
-        assert post(client, payload, email).status_code == 403
+        if email != "clinician.b@ilera.demo":
+            assert post(client, payload, email).status_code == 403
 
 
 def test_coefficient_change_does_not_rewrite_saved_impact(env, tmp_path):

@@ -116,7 +116,7 @@ export function DocumentExtractionPanel({ patientId }: { patientId: string }) {
       setPreview(res);
       pushToast("Extracted fields ready for human verification", "info");
     } catch {
-      setError("Could not extract fields from that file. Supported synthetic formats: PDF, PNG, JPEG, CSV, JSON.");
+      setError("Could not extract fields from that file. Supported formats: PDF, PNG, JPEG, CSV, JSON.");
     } finally {
       setBusy(false);
     }
@@ -135,16 +135,16 @@ export function DocumentExtractionPanel({ patientId }: { patientId: string }) {
     <section className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-[var(--ink)]">
-          Upload synthetic laboratory report (P1 preview)
+          Upload laboratory report
         </h2>
         <p className="text-sm text-[var(--muted)]">
-          Extracted values remain marked <strong>Unverified</strong> until a human confirms each field against the source document.
+          Extracted values remain marked <strong>Unverified</strong> until a clinician confirms each field against the source document.
         </p>
       </div>
 
       <label className="flex min-h-[56px] cursor-pointer items-center gap-3 rounded-[6px] border border-dashed border-[var(--line)] bg-[var(--chalk)] px-4 py-3 text-sm font-medium text-[var(--ink)] hover:border-[var(--primary)]">
         <FileUp className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
-        <span>{busy ? "Extracting fields…" : "Choose synthetic PDF, image, CSV, or JSON report"}</span>
+        <span>{busy ? "Extracting fields…" : "Choose PDF, image, CSV, or JSON report"}</span>
         <input
           type="file"
           accept=".pdf,.png,.jpg,.jpeg,.csv,.json"

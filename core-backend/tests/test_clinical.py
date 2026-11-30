@@ -52,7 +52,7 @@ def grant(client, pid, role, scope=None):
 
 @pytest.fixture
 def env(tmp_path):
-    settings = Settings(database_path=tmp_path / "demo.sqlite3", login_limit=100)
+    settings = Settings(database_path=tmp_path / "demo.sqlite3", login_limit=100, expose_staff_otp=True)
     database = Database(settings.database_path)
     seed_demo(database, PASSWORD)
     now = [1_800_000_000]
@@ -208,7 +208,7 @@ def test_revocation_and_expiry_block_read_write_and_replay(env):
     )
     login(client, "clinician.b@ilera.demo")
     grant(client, patients[0], "clinician")
-    now[0] += 600
+    now[0] += 1800
     assert client.get(f"/patients/{patients[0]}/summary").status_code == 403
     assert client.get(f"/results/{saved['result_id']}").status_code == 403
     assert client.post("/encounters", json={"patient_id": patients[0], **ENCOUNTER}).status_code == 403

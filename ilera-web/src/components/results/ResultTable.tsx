@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, FileText } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Eye, FileText } from "lucide-react";
 import { formatClinicalDate, formatDateTime } from "@/lib/format/date";
 import { ProvenanceBadge } from "./ProvenanceBadge";
-import { EmptyState, Input } from "@/components/ui";
+import { Button, Dialog, EmptyState, Input } from "@/components/ui";
 import type { DiagnosticResult } from "@/types/domain";
 
 export interface ResultTableProps {
@@ -14,6 +14,7 @@ export interface ResultTableProps {
 export function ResultTable({ results }: ResultTableProps) {
   const [filterQuery, setFilterQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [viewingReport, setViewingReport] = useState<DiagnosticResult | null>(null);
 
   const filtered = useMemo(() => {
     const q = filterQuery.trim().toLowerCase();
@@ -92,8 +93,28 @@ export function ResultTable({ results }: ResultTableProps) {
                       </div>
                     </td>
                     <td className="px-4 py-3 font-medium text-[var(--ink)]">
-                      {res.value ?? "Not recorded"}
-                      {res.unit ? ` ${res.unit}` : ""}
+                      {res.value ? (
+                        <>
+                          {res.value}
+                          {res.unit ? ` ${res.unit}` : ""}
+                        </>
+                      ) : res.attachment_data ? (
+                        <span className="text-sm text-[var(--muted)]">Full report attached</span>
+                      ) : (
+                        "Not recorded"
+                      )}
+                      {res.attachment_data && (
+                        <div className="mt-1.5">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            leftIcon={<Eye className="h-3.5 w-3.5" />}
+                            onClick={() => setViewingReport(res)}
+                          >
+                            View report
+                          </Button>
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-[var(--ink)]">{formatClinicalDate(res.date)}</td>
                     <td className="px-4 py-3 text-[var(--ink)]">{res.source}</td>
@@ -147,6 +168,65 @@ export function ResultTable({ results }: ResultTableProps) {
           </tbody>
         </table>
       </div>
+
+      <Dialog
+        open={Boolean(viewingReport)}
+        onClose={() => setViewingReport(null)}
+        size="xl"
+        title={viewingReport ? `${viewingReport.display_name} — Laboratory Report` : "Laboratory Report"}
+        description={
+          viewingReport
+            ? `${viewingReport.source} · Collected ${formatClinicalDate(viewingReport.date)}`
+            : undefined
+        }
+        footer={
+          <>
+            {viewingReport?.attachment_data && (
+              <a
+                href={viewingReport.attachment_data}
+                download={viewingReport.attachment_name ?? "lab-report"}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--chalk)]"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>Download file</span>
+              </a>
+            )}
+            <Button variant="primary" onClick={() => setViewingReport(null)}>
+              Close
+            </Button>
+          </>
+        }
+      >
+        {viewingReport && (
+          <div className="space-y-4">
+            {viewingReport.report && (
+              <div className="rounded-[8px] border border-[var(--line)] bg-[var(--chalk)] p-3 text-sm text-[var(--ink)]">
+                <div className="text-xs font-semibold text-[var(--muted)]">Lab remarks</div>
+                <p className="mt-1 whitespace-pre-wrap">{viewingReport.report}</p>
+              </div>
+            )}
+            {viewingReport.attachment_data &&
+              (viewingReport.attachment_mime === "application/pdf" ? (
+                <object
+                  data={viewingReport.attachment_data}
+                  type="application/pdf"
+                  className="h-[60vh] w-full rounded-[8px] border border-[var(--line)]"
+                >
+                  <p className="p-4 text-sm text-[var(--muted)]">
+                    PDF preview unavailable in this browser. Use Download file below to open it.
+                  </p>
+                </object>
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={viewingReport.attachment_data}
+                  alt={viewingReport.attachment_name ?? "Laboratory report"}
+                  className="max-h-[60vh] w-full rounded-[8px] border border-[var(--line)] object-contain bg-[var(--chalk)]"
+                />
+              ))}
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }

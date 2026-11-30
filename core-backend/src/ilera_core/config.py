@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     database_path: Path = Path("var/ilera-demo.sqlite3")
     allowed_origins: list[str] = ["http://localhost:3000"]
     cookie_secure: bool = False
-    session_seconds: int = Field(default=900, ge=60, le=3600)
+    expose_staff_otp: bool = False
+    session_seconds: int = Field(default=3600, ge=60, le=7200)
     login_limit: int = Field(default=10, ge=1, le=100)
     login_window_seconds: int = Field(default=300, ge=60, le=3600)
     intelligence_base_url: str = "http://127.0.0.1:8001"

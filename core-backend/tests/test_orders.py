@@ -82,7 +82,10 @@ def upstream_response(request):
 @pytest.fixture
 def env(tmp_path):
     settings = Settings(
-        database_path=tmp_path / "demo.sqlite3", login_limit=100, intelligence_jwt_secret=SECRET
+        database_path=tmp_path / "demo.sqlite3",
+        login_limit=100,
+        expose_staff_otp=True,
+        intelligence_jwt_secret=SECRET,
     )
     database = Database(settings.database_path)
     seed_demo(database, PASSWORD)
@@ -284,7 +287,7 @@ def test_access_rechecked_after_network_call(env, change):
                     "UPDATE facilities SET verification_status='UNVERIFIED' WHERE facility_id='fac_hospital_b'"
                 )
         if change == "expire":
-            now[0] += 600
+            now[0] += 1800
         return httpx.Response(200, json=upstream_response(request))
 
     state["handler"] = handler

@@ -22,7 +22,20 @@ class AccessRequestInput(BaseModel):
 class ApprovalInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     otp_code: str = Field(pattern=r"^[0-9]{6}$")
-    duration_minutes: int = Field(default=10, ge=1, le=10, strict=True)
+    duration_minutes: int = Field(default=30, ge=1, le=60, strict=True)
+
+
+class EmergencyAccessInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    patient_id: str = Field(min_length=1, max_length=64)
+    category: Literal[
+        "Unconscious or unable to consent",
+        "Life-threatening emergency",
+        "Altered mental state",
+    ]
+    reason: str = Field(min_length=10, max_length=500)
+    attested: Literal[True]
+    duration_minutes: int = Field(default=30, ge=5, le=30, strict=True)
 
 
 class GrantResponse(BaseModel):
@@ -41,4 +54,6 @@ class GrantResponse(BaseModel):
     server_time: str
     created_at: str
     simulated_otp: str | None = None
-    approval_mode: Literal["SIMULATED_OTP"] = "SIMULATED_OTP"
+    approval_mode: Literal["SIMULATED_OTP", "EMERGENCY_OVERRIDE"] = "SIMULATED_OTP"
+    is_emergency: bool = False
+    emergency_reason: str | None = None

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { notFound } from "next/navigation";
 import { FileSearch } from "lucide-react";
 import {
   Badge,
@@ -154,12 +155,8 @@ function KitchenSinkInner() {
 }
 
 export default function KitchenSinkPage() {
-  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
-    return (
-      <main className="mx-auto max-w-xl p-8">
-        <h1 className="text-xl font-semibold">Not available in production</h1>
-      </main>
-    );
+  if (process.env.NODE_ENV === "production") {
+    notFound();
   }
 
   return (

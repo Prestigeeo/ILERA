@@ -66,8 +66,9 @@ describe("Access-isolation suite (PRD: zero unauthorized disclosures)", () => {
     expect(
       await screen.findByRole("heading", { name: /Amara Okafor/i })
     ).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: /^History/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: /Order & match/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /^Visits/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /^Lab results/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Request test/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/13\.4/)).not.toBeInTheDocument();
     unmount();
 

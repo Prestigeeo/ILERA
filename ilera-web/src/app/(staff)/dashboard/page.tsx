@@ -6,7 +6,7 @@ import { ImpactDashboard } from "@/components/impact/ImpactDashboard";
 
 export default function DashboardPage() {
   return (
-    <RoleGuard capability="IMPACT_AND_AUDIT">
+    <RoleGuard capability="FACILITY_GOVERNANCE">
       <ImpactDashboard />
     </RoleGuard>
   );

@@ -23,6 +23,7 @@ from ilera_core.identity import identity_router
 from ilera_core.impact import ImpactRegistry
 from ilera_core.intelligence import IntelligenceClient
 from ilera_core.orders import orders_router
+from ilera_core.patient_portal import patient_portal_router
 from ilera_core.schemas import AuthSession, LoginInput, Staff
 from ilera_core.security import hash_password, token_hash, verify_password
 
@@ -62,14 +63,14 @@ def create_app(
         finally:
             intelligence.close()
 
-    app = FastAPI(title="ILERA Core Backend (Synthetic Demo)", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="ILERA Core Backend", version="0.1.0", lifespan=lifespan)
     app.state.database = database
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "Idempotency-Key"],
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_headers=["Content-Type", "Idempotency-Key", "Authorization"],
     )
 
     @app.middleware("http")
@@ -254,10 +255,11 @@ def create_app(
 
     app.include_router(identity_router(database, current_staff, clock))
     app.include_router(audit_router(database, current_staff, clock))
-    app.include_router(grants_router(database, current_staff, clock))
+    app.include_router(grants_router(database, current_staff, clock, expose_otp=config.expose_staff_otp))
     app.include_router(clinical_router(database, current_staff, clock))
     app.include_router(orders_router(database, current_staff, clock, intelligence))
     app.include_router(decisions_router(database, current_staff, clock, impact_registry))
+    app.include_router(patient_portal_router(database, config, clock))
     return app
 
 

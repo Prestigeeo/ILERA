@@ -8,10 +8,14 @@ import {
   DecisionRecordSchema,
   DiagnosticResultSchema,
   DocumentExtractionPreviewSchema,
+  EmergencySearchCandidateSchema,
   EncounterSchema,
   ImpactResponseSchema,
   MatchResponseSchema,
   MinimalPatientIdentitySchema,
+  PatientAuthSessionSchema,
+  PatientPortalGrantSchema,
+  PatientPortalRecordsSchema,
   PatientSchema,
   PatientSummaryResponseSchema,
   TestOrderSchema,
@@ -23,12 +27,15 @@ import type {
   DecisionRecord,
   DiagnosticResult,
   DocumentExtractionPreview,
+  EmergencySearchCandidate,
   Encounter,
   GrantScope,
   ImpactResponse,
   MatchResponse,
   MinimalPatientIdentity,
   Patient,
+  PatientPortalGrant,
+  PatientPortalRecords,
   PatientSummaryResponse,
   Staff,
   TestOrder,
@@ -75,6 +82,9 @@ export interface EnrollPatientInput {
   phone: string;
   address: string;
   next_of_kin?: string;
+  face_photo_data?: string | null;
+  biometric_hash?: string | null;
+  biometric_finger?: string | null;
   override_duplicate?: boolean;
   duplicate_override_reason?: string;
 }
@@ -106,6 +116,19 @@ export async function lookupByHealthId(healthId: string): Promise<MinimalPatient
   return apiRequest(`/patients/resolve?health_id=${encodeURIComponent(healthId)}`, {
     method: "GET",
     schema: MinimalPatientIdentitySchema,
+    retries: 0,
+  });
+}
+
+export async function searchEmergencyPatients(params: {
+  q: string;
+  dob?: string;
+}): Promise<EmergencySearchCandidate[]> {
+  const qs = new URLSearchParams({ q: params.q.trim() });
+  if (params.dob) qs.set("dob", params.dob);
+  return apiRequest(`/patients/emergency-search?${qs.toString()}`, {
+    method: "GET",
+    schema: z.array(EmergencySearchCandidateSchema),
     retries: 0,
   });
 }
@@ -149,6 +172,23 @@ export async function createAccessRequest(payload: {
   });
 }
 
+export async function requestEmergencyAccess(payload: {
+  patient_id: string;
+  category:
+    | "Unconscious or unable to consent"
+    | "Life-threatening emergency"
+    | "Altered mental state";
+  reason: string;
+  attested: true;
+  duration_minutes?: number;
+}): Promise<AccessGrant> {
+  return apiRequest("/access-requests/emergency", {
+    method: "POST",
+    body: { duration_minutes: 30, ...payload },
+    schema: AccessGrantSchema,
+  });
+}
+
 export async function getAccessRequest(requestId: string): Promise<AccessGrant> {
   return apiRequest(`/access-requests/${encodeURIComponent(requestId)}`, {
     method: "GET",
@@ -171,7 +211,7 @@ export async function approveAccessRequest(
 ): Promise<AccessGrant> {
   return apiRequest(`/access-requests/${encodeURIComponent(requestId)}/approve`, {
     method: "POST",
-    body: payload ?? { duration_minutes: 10 },
+    body: payload ?? { duration_minutes: 30 },
     schema: AccessGrantSchema,
   });
 }
@@ -199,6 +239,9 @@ export async function createEncounter(payload: {
   visit_type: string;
   department: string;
   presenting_complaint: string;
+  diagnosis?: string;
+  clinical_notes?: string;
+  prescriptions?: string[];
   registration_duration_seconds?: number;
   registration_mode?: "card_assisted" | "manual_reentry";
 }, idempotencyKey?: string): Promise<Encounter> {
@@ -207,6 +250,29 @@ export async function createEncounter(payload: {
     body: payload,
     idempotencyKey,
     schema: EncounterSchema,
+  });
+}
+
+export async function updateEncounterClinical(
+  encounterId: string,
+  payload: {
+    diagnosis?: string | null;
+    clinical_notes?: string | null;
+    prescriptions?: string[];
+  }
+): Promise<Encounter> {
+  return apiRequest(`/encounters/${encodeURIComponent(encounterId)}`, {
+    method: "PATCH",
+    body: payload,
+    schema: EncounterSchema,
+  });
+}
+
+export async function getPatientEncounters(patientId: string): Promise<Encounter[]> {
+  return apiRequest(`/patients/${encodeURIComponent(patientId)}/encounters`, {
+    method: "GET",
+    schema: z.array(EncounterSchema),
+    retries: 0,
   });
 }
 
@@ -224,10 +290,13 @@ export async function submitResult(payload: {
   test_code: string;
   display_name: string;
   date: string;
-  value: string;
-  unit: string;
+  value?: string;
+  unit?: string;
   specimen?: string;
   report?: string;
+  attachment_name?: string | null;
+  attachment_mime?: string | null;
+  attachment_data?: string | null;
   attested: boolean;
 }, idempotencyKey?: string): Promise<DiagnosticResult> {
   return apiRequest("/results", {
@@ -359,5 +428,69 @@ export async function extractSyntheticReport(
     method: "POST",
     body: form,
     schema: DocumentExtractionPreviewSchema,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Standalone Patient Portal Auth & Records
+// ---------------------------------------------------------------------------
+
+export async function patientLogin(payload: {
+  health_id: string;
+  dob: string;
+  phone: string;
+}): Promise<{ patient: Patient }> {
+  return apiRequest("/patient-auth/login", {
+    method: "POST",
+    body: payload,
+    schema: PatientAuthSessionSchema,
+  });
+}
+
+export async function patientMe(): Promise<{ patient: Patient }> {
+  return apiRequest("/patient-auth/me", {
+    method: "GET",
+    schema: PatientAuthSessionSchema,
+    retries: 0,
+  });
+}
+
+export async function patientLogout(): Promise<void> {
+  await apiRequest("/patient-auth/logout", {
+    method: "POST",
+    retries: 0,
+  });
+}
+
+export async function getMyPatientRecords(): Promise<PatientPortalRecords> {
+  return apiRequest("/patient/me/records", {
+    method: "GET",
+    schema: PatientPortalRecordsSchema,
+    retries: 0,
+  });
+}
+
+export async function approveRequestAsPatient(
+  grantId: string,
+  durationMinutes = 30
+): Promise<PatientPortalGrant> {
+  return apiRequest(`/patient/me/access-requests/${encodeURIComponent(grantId)}/approve`, {
+    method: "POST",
+    body: { duration_minutes: durationMinutes },
+    schema: PatientPortalGrantSchema,
+  });
+}
+
+export async function denyRequestAsPatient(grantId: string): Promise<PatientPortalGrant> {
+  return apiRequest(`/patient/me/access-requests/${encodeURIComponent(grantId)}/deny`, {
+    method: "POST",
+    schema: PatientPortalGrantSchema,
+  });
+}
+
+export async function revokeGrantAsPatient(grantId: string): Promise<PatientPortalGrant> {
+  return apiRequest(`/patient/me/grants/${encodeURIComponent(grantId)}/revoke`, {
+    method: "POST",
+    schema: PatientPortalGrantSchema,
   });
 }

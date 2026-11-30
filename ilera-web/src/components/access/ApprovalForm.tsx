@@ -25,7 +25,7 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
     try {
       const updated = await approveAccessRequest(request.grant_id, {
         otp_code: request.simulated_otp,
-        duration_minutes: 10,
+        duration_minutes: 30,
       });
       onResolved(updated);
     } catch {
@@ -50,9 +50,9 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
 
   if (request.status === "APPROVED") {
     return (
-      <Banner tone="info" title="Access approved for 10 minutes">
-        You approved temporary access for{" "}
-        <strong>{request.facility_name ?? request.facility_id}</strong>. Access will end automatically after 10 minutes.
+      <Banner tone="info" title="Access approved for 30 minutes">
+        Temporary access granted to{" "}
+        <strong>{request.facility_name ?? request.facility_id}</strong>.
       </Banner>
     );
   }
@@ -101,14 +101,14 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
 
         <div className="flex flex-col gap-0.5 p-4">
           <dt className="text-xs font-medium text-[var(--muted)]">For how long</dt>
-          <dd className="font-medium text-[var(--ink)]">10 minutes (expires automatically)</dd>
+          <dd className="font-medium text-[var(--ink)]">30 minutes</dd>
         </div>
       </dl>
 
       {APPROVAL_METHOD === "otp" && request.simulated_otp && (
         <div className="rounded-[12px] border border-[var(--line)] bg-[var(--chalk)] p-4 text-center">
           <div className="text-xs font-medium text-[var(--muted)]">
-            Simulated 6-digit approval code (demo mode)
+            6-digit patient approval code
           </div>
           <div
             data-testid="simulated-otp-code"
@@ -117,7 +117,7 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
             {request.simulated_otp}
           </div>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            Read this code to staff, or tap Approve below.
+            Share this code with the attending staff member, or tap Approve below.
           </p>
         </div>
       )}
@@ -125,7 +125,7 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
       {APPROVAL_METHOD === "portal" && (
         <div className="flex items-start gap-2 rounded-[6px] border border-[var(--line)] bg-[var(--chalk)] p-3 text-xs text-[var(--muted)]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Patient portal approval mode (synthetic demonstration).</span>
+          <span>Patient portal consent approval.</span>
         </div>
       )}
 
@@ -138,7 +138,7 @@ export function ApprovalForm({ request, onResolved }: ApprovalFormProps) {
           leftIcon={<CheckCircle2 className="h-5 w-5" />}
           onClick={() => void handleApprove()}
         >
-          Approve for 10 minutes
+          Approve for 30 minutes
         </Button>
 
         <Button

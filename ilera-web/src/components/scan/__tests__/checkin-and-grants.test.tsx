@@ -89,7 +89,7 @@ describe("Check-in scan isolation, revoked card, and grant countdown", () => {
     await user.click(screen.getByRole("button", { name: /Look up patient/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/Card not recognised\. Try manual ID entry/i)).toBeInTheDocument();
+      expect(screen.getByText(/No patient matches that Health ID/i)).toBeInTheDocument();
     });
   });
 

@@ -17,6 +17,9 @@ def test_facility_isolation_masking_and_restart(setup):
         login(client, "clerk.a@ilera.demo")
         foreign_id = client.post("/patients", json=PATIENT).json()["patient_id"]
         login(client, "admin.b@ilera.demo")
+        # Facility admin cannot enroll patients (strict admin/patient isolation)
+        assert client.post("/patients", json=PATIENT).status_code == 403
+        login(client, "clerk.b@ilera.demo")
         patient_id = client.post(
             "/patients",
             json=PATIENT
@@ -25,12 +28,13 @@ def test_facility_isolation_masking_and_restart(setup):
                 "phone": "08000000999",
             },
         ).json()["patient_id"]
+        login(client, "admin.b@ilera.demo")
         response = client.get("/audit")
         assert response.status_code == 200
         assert response.headers["cache-control"] == "no-store"
         events = response.json()["events"]
         assert any(e["target_patient_masked"] == "ILR-****" + patient_id[-4:] for e in events)
-        assert all(e["actor_id"] == "stf_admin_b" for e in events)
+        assert all(e["actor_id"] in {"stf_clerk_b", "stf_admin_b"} for e in events)
         for sensitive in (
             patient_id,
             foreign_id,
@@ -54,13 +58,15 @@ def test_facility_isolation_masking_and_restart(setup):
             for e in events
         )
     with TestClient(create_app(settings, lambda: now[0])) as client:
-        login(client)
+        login(client, "admin.b@ilera.demo")
         assert client.get("/audit", params={"action": "PATIENT_ENROLLED"}).json()["events"] == [
             e for e in events if e["action"] == "PATIENT_ENROLLED"
         ]
 
 
-@pytest.mark.parametrize("email", ["clerk.a@ilera.demo", "clerk.b@ilera.demo", "lab.a@ilera.demo"])
+@pytest.mark.parametrize(
+    "email", ["clerk.a@ilera.demo", "clerk.b@ilera.demo", "lab.a@ilera.demo", "clinician.b@ilera.demo"]
+)
 def test_roles_denied(setup, email):
     settings, _, now = setup
     with TestClient(create_app(settings, lambda: now[0])) as client:
@@ -86,7 +92,7 @@ def test_pagination_filters_and_validation(setup):
             ],
         )
     with TestClient(create_app(settings, lambda: now[0])) as client:
-        login(client)
+        login(client, "admin.b@ilera.demo")
         params = {"action": "DECISION_", "limit": 2}
         seen = []
         while True:
@@ -115,6 +121,7 @@ def test_pagination_filters_and_validation(setup):
 
 def test_related_entities_masked_and_filter_aliases(env):
     client, _, _, _, _, patients, _, _, _, _, _ = env
+    login(client, "admin.b@ilera.demo")
     data = client.get("/audit").json()
     expected = "ILR-****" + patients[0][-4:]
     for action in ("ACCESS_APPROVED_SIMULATED", "ENCOUNTER_CREATED", "TEST_ORDER_PROPOSED"):

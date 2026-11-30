@@ -1,15 +1,16 @@
 "use client";
 
 import React, { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/lib/auth/session";
 import { getDefaultRouteForRole } from "@/lib/auth/roles";
 import { DEMO_ACCOUNTS } from "@/lib/mocks/fixtures/seed";
 import { Banner, Button, Input } from "@/components/ui";
+import { IleraLogo } from "@/components/brand/IleraLogo";
 
-const SHOW_DEMO_SWITCHER =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+const SHOW_DEMO_SWITCHER = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 function LoginFormContent() {
   const router = useRouter();
@@ -55,14 +56,7 @@ function LoginFormContent() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-6 space-y-2">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--ink)] font-display text-lg font-bold text-white">
-            IL
-          </span>
-          <span className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
-            ILERA
-          </span>
-        </div>
+        <IleraLogo size="lg" />
         <p className="text-[15px] text-[var(--muted)]">
           One patient. One card. Connected care.
         </p>
@@ -70,14 +64,16 @@ function LoginFormContent() {
 
       <section
         aria-labelledby="signin-heading"
-        className="space-y-5 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6"
+        className="space-y-5 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-7 shadow-[0_8px_24px_rgba(14,47,42,0.06)]"
       >
         <div className="space-y-1">
           <h1 id="signin-heading" className="text-2xl font-semibold text-[var(--ink)]">
             Staff sign in
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Demo environment, synthetic data only.
+            {SHOW_DEMO_SWITCHER
+              ? "Demo environment — not for real patient data."
+              : "Sign in with your facility credentials to access your role workspace."}
           </p>
         </div>
 
@@ -92,7 +88,7 @@ function LoginFormContent() {
           </Banner>
         )}
         {error && (
-          <Banner tone="danger">
+          <Banner tone="danger" onDismiss={() => setError(null)}>
             {error}
           </Banner>
         )}
@@ -107,7 +103,7 @@ function LoginFormContent() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="clinician.b@ilera.demo"
+            placeholder="name@hospital.org"
           />
 
           <div className="relative">
@@ -143,7 +139,7 @@ function LoginFormContent() {
         {SHOW_DEMO_SWITCHER && (
           <div className="space-y-3 border-t border-[var(--line)] pt-5">
             <h2 className="text-sm font-semibold text-[var(--ink)]">
-              Quick demo accounts (synthetic)
+              Demo accounts
             </h2>
             <div className="grid gap-2">
               {DEMO_ACCOUNTS.map((acct) => (
@@ -162,6 +158,16 @@ function LoginFormContent() {
           </div>
         )}
       </section>
+
+      <p className="mt-5 text-center text-sm text-[var(--muted)]">
+        Are you a patient?{" "}
+        <Link
+          href="/patient/login"
+          className="font-semibold text-[var(--primary)] hover:underline"
+        >
+          Sign in to the Patient Portal
+        </Link>
+      </p>
     </main>
   );
 }

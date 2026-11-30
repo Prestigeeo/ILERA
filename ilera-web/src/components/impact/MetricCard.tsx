@@ -25,7 +25,7 @@ export function MetricCard({ metric }: MetricCardProps) {
   return (
     <article
       data-testid={`metric-card-${metric.key}`}
-      className="flex flex-col justify-between gap-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-5"
+      className="flex flex-col justify-between gap-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_1px_2px_rgba(14,47,42,0.04)]"
     >
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-start justify-between gap-2">

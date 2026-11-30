@@ -25,7 +25,7 @@ export function CardLifecyclePanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const issuer = patient.issuer_facility ?? "Hospital A — Ikeja Community Health Center (Synthetic)";
+  const issuer = patient.issuer_facility ?? "OAUTHC";
   const isRevoked = patient.card_status === "REVOKED";
 
   const handleRevoke = async () => {
@@ -120,6 +120,7 @@ export function CardLifecyclePanel({
             issuerFacility={issuer}
             issuedAt={patient.issued_at}
             cardStatus={patient.card_status}
+            facePhotoData={patient.face_photo_data}
           />
           <HealthCard
             side="back"
@@ -129,6 +130,7 @@ export function CardLifecyclePanel({
             issuerFacility={issuer}
             issuedAt={patient.issued_at}
             cardStatus={patient.card_status}
+            facePhotoData={patient.face_photo_data}
           />
         </div>
       ) : (

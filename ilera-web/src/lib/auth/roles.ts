@@ -6,10 +6,16 @@ export type Capability =
   | "REQUEST_ACCESS"
   | "CLINICAL_HISTORY_AND_MATCH"
   | "SUBMIT_RESULTS"
-  | "IMPACT_AND_AUDIT";
+  | "FACILITY_GOVERNANCE";
 
 /**
- * Agreed UI role matrix (mirror with AY's backend; backend remains the authoritative enforcer).
+ * Role capability matrix — mirrored from backend; backend remains the authoritative enforcer.
+ *
+ * Role boundaries:
+ *  FACILITY_ADMIN     → Governance only: dashboard + audit. No patient or clinical access.
+ *  CLINICIAN          → Clinical workflows: check-in, patient hub, history, orders, decisions.
+ *  REGISTRATION_CLERK → Operational: enroll, check-in, patient hub (demographics grant only).
+ *  LAB_PERSONNEL      → Lab only: patient hub (result entry grant only). No other routes.
  */
 export const ROLE_MATRIX: Record<Role, Record<Capability, boolean>> = {
   REGISTRATION_CLERK: {
@@ -18,7 +24,7 @@ export const ROLE_MATRIX: Record<Role, Record<Capability, boolean>> = {
     REQUEST_ACCESS: true,
     CLINICAL_HISTORY_AND_MATCH: false,
     SUBMIT_RESULTS: false,
-    IMPACT_AND_AUDIT: false,
+    FACILITY_GOVERNANCE: false,
   },
   CLINICIAN: {
     ENROLL_AND_CARD: false,
@@ -26,7 +32,7 @@ export const ROLE_MATRIX: Record<Role, Record<Capability, boolean>> = {
     REQUEST_ACCESS: true,
     CLINICAL_HISTORY_AND_MATCH: true,
     SUBMIT_RESULTS: false,
-    IMPACT_AND_AUDIT: true,
+    FACILITY_GOVERNANCE: false,
   },
   LAB_PERSONNEL: {
     ENROLL_AND_CARD: false,
@@ -34,15 +40,15 @@ export const ROLE_MATRIX: Record<Role, Record<Capability, boolean>> = {
     REQUEST_ACCESS: true,
     CLINICAL_HISTORY_AND_MATCH: false,
     SUBMIT_RESULTS: true,
-    IMPACT_AND_AUDIT: false,
+    FACILITY_GOVERNANCE: false,
   },
   FACILITY_ADMIN: {
-    ENROLL_AND_CARD: true,
+    ENROLL_AND_CARD: false,
     SCAN_AND_ENCOUNTER: false,
     REQUEST_ACCESS: false,
     CLINICAL_HISTORY_AND_MATCH: false,
     SUBMIT_RESULTS: false,
-    IMPACT_AND_AUDIT: true,
+    FACILITY_GOVERNANCE: true,
   },
 };
 
@@ -67,15 +73,16 @@ export function formatRoleLabel(role: Role): string {
 export interface NavItem {
   href: string;
   label: string;
+  shortLabel: string;
   capability: Capability;
 }
 
 export const STAFF_NAV_ITEMS: NavItem[] = [
-  { href: "/check-in", label: "Check-in & scan", capability: "SCAN_AND_ENCOUNTER" },
-  { href: "/patients/new", label: "Enroll patient", capability: "ENROLL_AND_CARD" },
-  { href: "/patients/find", label: "Patient hub", capability: "REQUEST_ACCESS" },
-  { href: "/dashboard", label: "Impact dashboard", capability: "IMPACT_AND_AUDIT" },
-  { href: "/audit", label: "Audit trail", capability: "IMPACT_AND_AUDIT" },
+  { href: "/check-in", label: "Check-in & scan", shortLabel: "Check-in", capability: "SCAN_AND_ENCOUNTER" },
+  { href: "/patients/new", label: "Enroll patient", shortLabel: "Enroll", capability: "ENROLL_AND_CARD" },
+  { href: "/patients/find", label: "Patient hub", shortLabel: "Patients", capability: "REQUEST_ACCESS" },
+  { href: "/dashboard", label: "Dashboard", shortLabel: "Dashboard", capability: "FACILITY_GOVERNANCE" },
+  { href: "/audit", label: "Audit trail", shortLabel: "Audit", capability: "FACILITY_GOVERNANCE" },
 ];
 
 export function getNavItemsForRole(role: Role): NavItem[] {

@@ -25,6 +25,9 @@ export const PatientSchema = z.object({
   phone: z.string().optional(),
   address: z.string().optional(),
   next_of_kin: z.string().optional(),
+  face_photo_data: z.string().nullable().optional(),
+  biometric_hash: z.string().nullable().optional(),
+  biometric_finger: z.string().nullable().optional(),
   card_ref: z.string(),
   card_status: CardStatusSchema,
   issued_at: z.string().min(1),
@@ -40,6 +43,15 @@ export const MinimalPatientIdentitySchema = z.object({
   card_status: CardStatusSchema,
   issuer_facility: z.string().min(1),
   issued_at: z.string().min(1),
+});
+
+export const EmergencySearchCandidateSchema = z.object({
+  patient_id: z.string().min(1),
+  masked_id: z.string().min(1),
+  name: z.string().min(1),
+  age_band: z.string().min(1),
+  issuer_facility: z.string().min(1),
+  face_photo_data: z.string().nullable().optional(),
 });
 
 export const DuplicateCandidateSchema = z.object({
@@ -95,6 +107,8 @@ export const AccessGrantSchema = z.object({
   server_time: z.string().optional(),
   simulated_otp: z.string().optional(),
   created_at: z.string().optional(),
+  is_emergency: z.boolean().optional(),
+  emergency_reason: z.string().nullable().optional(),
 });
 
 export const DiagnosticResultSchema = z.object({
@@ -112,6 +126,9 @@ export const DiagnosticResultSchema = z.object({
   unit: z.string().optional(),
   report: z.string().optional(),
   specimen: z.string().optional(),
+  attachment_name: z.string().nullable().optional(),
+  attachment_mime: z.string().nullable().optional(),
+  attachment_data: z.string().nullable().optional(),
   source: z.string().min(1),
   verification_status: z.enum(["VERIFIED", "UNVERIFIED"]),
   recorded_at: z.string().optional(),
@@ -202,6 +219,13 @@ export const DecisionBreakdownSchema = z.object({
   rejected_prior_result: z.number().int().nonnegative(),
 });
 
+export const FacilityOverviewSchema = z.object({
+  enrolled_patients: z.number().int().nonnegative(),
+  total_visits: z.number().int().nonnegative(),
+  verified_lab_results: z.number().int().nonnegative(),
+  emergency_access_count: z.number().int().nonnegative().optional(),
+});
+
 export const ImpactResponseSchema = z.object({
   metrics: z.array(ImpactMetricSchema),
   confirmed_avoided_tests: z.number().int().nonnegative(),
@@ -209,6 +233,7 @@ export const ImpactResponseSchema = z.object({
   override_count: z.number().int().nonnegative(),
   registration_comparison: RegistrationComparisonSchema.optional(),
   decision_breakdown: DecisionBreakdownSchema.optional(),
+  facility_overview: FacilityOverviewSchema.nullable().optional(),
   updated_at: z.string().optional(),
 });
 
@@ -216,9 +241,13 @@ export const EncounterSchema = z.object({
   encounter_id: z.string().min(1),
   patient_id: z.string().min(1),
   facility_id: z.string().min(1),
+  facility_name: z.string().nullable().optional(),
   visit_type: z.string().min(1),
   department: z.string().min(1),
   presenting_complaint: z.string().min(1),
+  diagnosis: z.string().nullable().optional(),
+  clinical_notes: z.string().nullable().optional(),
+  prescriptions: z.array(z.string()).optional(),
   created_at: z.string().min(1),
   registration_duration_seconds: z.number().nonnegative().optional(),
   registration_mode: z.enum(["card_assisted", "manual_reentry"]).optional(),
@@ -255,6 +284,7 @@ export const PatientSummaryResponseSchema = z.object({
     })
     .optional(),
   results: z.array(DiagnosticResultSchema),
+  visits: z.array(EncounterSchema).optional(),
   summary_items: z.array(GroundedSummaryItemSchema).optional(),
   missing_information: z.array(z.string()).optional(),
   conflicting_information: z.array(z.string()).optional(),
@@ -284,6 +314,36 @@ export const CardIssueResponseSchema = z.object({
   issuer_facility: z.string().min(1),
   qr_payload: z.string().min(1),
   card_history: z.array(CardHistoryEntrySchema).optional(),
+});
+
+export const PatientAuthSessionSchema = z.object({
+  patient: PatientSchema,
+});
+
+export const PatientPortalGrantSchema = z.object({
+  grant_id: z.string().min(1),
+  patient_id: z.string().min(1),
+  facility_id: z.string().min(1),
+  facility_name: z.string().min(1),
+  actor_id: z.string().min(1),
+  actor_name: z.string().min(1),
+  actor_role: RoleSchema,
+  scope: z.array(GrantScopeSchema),
+  purpose: z.string().min(1),
+  status: GrantStatusSchema,
+  created_at: z.string().min(1),
+  expires_at: z.string().nullable().optional(),
+  server_time: z.string().min(1),
+  approval_code: z.string().nullable().optional(),
+  is_emergency: z.boolean().optional(),
+  emergency_reason: z.string().nullable().optional(),
+});
+
+export const PatientPortalRecordsSchema = z.object({
+  patient: PatientSchema,
+  visits: z.array(EncounterSchema),
+  results: z.array(DiagnosticResultSchema),
+  access_requests: z.array(PatientPortalGrantSchema),
 });
 
 export const ExtractedDocumentFieldSchema = z.object({

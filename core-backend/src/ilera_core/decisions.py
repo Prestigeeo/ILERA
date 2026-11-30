@@ -272,7 +272,7 @@ def decisions_router(database: Database, current_staff: Callable, clock: Callabl
 
     @router.get("/impact", response_model=ImpactResponse)
     def impact(staff: Staff = Depends(current_staff)):
-        if staff.role not in {"CLINICIAN", "FACILITY_ADMIN"}:
+        if staff.role not in {"FACILITY_ADMIN"}:
             deny(403, "ROLE_FORBIDDEN", "This role cannot view facility impact.")
         with database.connect() as connection:
             # Facility is taken from the authenticated staff, never caller filters.

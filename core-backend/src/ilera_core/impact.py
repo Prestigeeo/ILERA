@@ -5,7 +5,7 @@ import json
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from ilera_core.decision_schemas import ImpactMetric, ImpactResponse
+from ilera_core.decision_schemas import FacilityOverview, ImpactMetric, ImpactResponse
 from ilera_core.identity import iso
 
 
@@ -78,7 +78,7 @@ def aggregate_impact(connection, facility_id: str, now: int):
             value=count,
             unit="tests",
             classification="Simulated",
-            source="Active clinician decisions in the synthetic demo",
+            source="Active clinician decisions at this facility",
             methodology_note="One active decision per proposed order; reversals and replaced decisions excluded.",
         )
     ]
@@ -120,11 +120,31 @@ def aggregate_impact(connection, facility_id: str, now: int):
                 methodology_note="Not inferred from decision counts or client timing alone.",
             )
         )
+    enrolled_patients = connection.execute(
+        "SELECT count(*) FROM patients WHERE enrollment_facility_id=?", (facility_id,)
+    ).fetchone()[0]
+    total_visits = connection.execute(
+        "SELECT count(*) FROM encounters WHERE facility_id=?", (facility_id,)
+    ).fetchone()[0]
+    verified_lab_results = connection.execute(
+        "SELECT count(*) FROM diagnostic_results WHERE facility_id=? AND verification_status='VERIFIED'",
+        (facility_id,),
+    ).fetchone()[0]
+    emergency_access_count = connection.execute(
+        "SELECT count(*) FROM access_grants WHERE facility_id=? AND is_emergency=1",
+        (facility_id,),
+    ).fetchone()[0]
     return ImpactResponse(
         metrics=metrics,
         confirmed_avoided_tests=count,
         clinically_necessary_repeats=breakdown["repeat_clinically_necessary"],
         override_count=breakdown["repeat_clinically_necessary"] + breakdown["rejected_prior_result"],
         decision_breakdown=breakdown,
+        facility_overview=FacilityOverview(
+            enrolled_patients=enrolled_patients,
+            total_visits=total_visits,
+            verified_lab_results=verified_lab_results,
+            emergency_access_count=emergency_access_count,
+        ),
         updated_at=iso(now),
     )

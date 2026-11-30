@@ -43,36 +43,26 @@ function renderAsAdmin(ui: React.ReactElement) {
   );
 }
 
-describe("Impact Dashboard & Audit Trail", () => {
-  it("renders Unavailable metrics as explicit text (never 0), safety counts side-by-side, and calculation drawer", async () => {
+describe("Facility Operations Dashboard & Audit Trail", () => {
+  it("renders operational safety counts without SDG 12 or unavailable placeholder cards, and opens calculation drawer", async () => {
     const user = userEvent.setup();
     const { container } = renderAsAdmin(<DashboardPage />);
 
     expect(
-      await screen.findByRole("heading", { name: /SDG 12 impact & clinical safety dashboard/i })
+      await screen.findByRole("heading", { name: /Facility Operations Dashboard/i })
     ).toBeInTheDocument();
 
-    // Unavailable metrics must render exact copy and never 0
-    const wasteCard = screen.getByTestId("metric-card-waste_mass_grams");
-    expect(wasteCard).toHaveTextContent(/Not estimated \(no verified local coefficient\)/i);
-    expect(wasteCard).not.toHaveTextContent(/\b0 g\b/);
-
-    const elecCard = screen.getByTestId("metric-card-electricity_kwh");
-    expect(elecCard).toHaveTextContent(/Not estimated \(no verified local coefficient\)/i);
+    // SDG 12 environmental and unavailable placeholder cards must not appear on admin dashboard
+    expect(screen.queryByTestId("metric-card-waste_mass_grams")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("metric-card-electricity_kwh")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("metric-card-co2e_avoided")).not.toBeInTheDocument();
 
     // Side-by-side safety counts
     expect(screen.getByTestId("confirmed-avoided-count")).toBeInTheDocument();
     expect(screen.getByTestId("clinically-necessary-count")).toBeInTheDocument();
     expect(screen.getByTestId("clinician-override-count")).toBeInTheDocument();
 
-    // Always-visible footer disclaimer
-    expect(
-      screen.getByText(
-        /Figures come from simulated or controlled workflow measurements\. They are not real-world hospital savings\./i
-      )
-    ).toBeInTheDocument();
-
-    // Open "How this is calculated" drawer on proxy savings card
+    // Open "How this is calculated" drawer on operational metric card
     const calcButtons = screen.getAllByRole("button", { name: /How this is calculated/i });
     await user.click(calcButtons[0]!);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();

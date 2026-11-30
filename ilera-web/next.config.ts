@@ -7,6 +7,8 @@ const cspDirectives = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob:",
+  "object-src 'self' data: blob:",
+  "frame-src 'self' data: blob:",
   "font-src 'self' https://fonts.gstatic.com data:",
   "connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https:",
   "media-src 'self' blob:",
@@ -40,6 +42,17 @@ const nextConfig: NextConfig = {
       };
     }
     return config;
+  },
+  async rewrites() {
+    const backendOrigin = process.env.ILERA_BACKEND_ORIGIN;
+    if (!backendOrigin) return [];
+    const cleanOrigin = backendOrigin.replace(/\/+$/, "");
+    return [
+      {
+        source: "/api/backend/:path*",
+        destination: `${cleanOrigin}/:path*`,
+      },
+    ];
   },
   async headers() {
     return [

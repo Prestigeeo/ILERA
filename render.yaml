@@ -1,0 +1,56 @@
+# Render Blueprint for ILERA Backend Services (Option A: Vercel Frontend + Render Backends)
+services:
+  - type: pserv
+    name: ilera-intelligence
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    envVars:
+      - key: PORT
+        value: "8001"
+      - key: ILERA_ENV
+        value: staging
+      - key: ILERA_SYNTHETIC_ONLY
+        value: "true"
+      - key: ILERA_LOG_LEVEL
+        value: INFO
+      - key: ILERA_JWT_ISSUER
+        value: ilera-core-backend
+      - key: ILERA_JWT_AUDIENCE
+        value: ilera-intelligence
+      - key: ILERA_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: ilera-core
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./core-backend/Dockerfile
+    plan: starter
+    healthCheckPath: /health/ready
+    disk:
+      name: ilera-core-data
+      mountPath: /app/var
+      sizeGB: 1
+    envVars:
+      - key: ILERA_CORE_DATABASE_PATH
+        value: /app/var/ilera-demo.sqlite3
+      - key: ILERA_CORE_REFERENCE_DATA_DIR
+        value: /app/data/reference
+      - key: ILERA_CORE_COOKIE_SECURE
+        value: "true"
+      - key: ILERA_CORE_EXPOSE_STAFF_OTP
+        value: "false"
+      - key: ILERA_CORE_INTELLIGENCE_BASE_URL
+        value: http://ilera-intelligence:8001
+      - key: ILERA_CORE_INTELLIGENCE_JWT_ISSUER
+        value: ilera-core-backend
+      - key: ILERA_CORE_INTELLIGENCE_JWT_AUDIENCE
+        value: ilera-intelligence
+      - key: ILERA_CORE_INTELLIGENCE_JWT_SECRET
+        sync: false
+      - key: ILERA_CORE_DEMO_PASSWORD
+        sync: false
+      - key: ILERA_CORE_ALLOWED_ORIGINS
+        sync: false

@@ -70,10 +70,18 @@ class ImpactMetric(BaseModel):
     methodology_note: str
 
 
+class FacilityOverview(BaseModel):
+    enrolled_patients: int = 0
+    total_visits: int = 0
+    verified_lab_results: int = 0
+    emergency_access_count: int = 0
+
+
 class ImpactResponse(BaseModel):
     metrics: list[ImpactMetric]
     confirmed_avoided_tests: int
     clinically_necessary_repeats: int
     override_count: int
     decision_breakdown: dict[str, int]
+    facility_overview: FacilityOverview | None = None
     updated_at: str

@@ -196,6 +196,33 @@ MIGRATIONS = [
         changed_at INTEGER NOT NULL
     );
     """,
+    """
+    ALTER TABLE patients ADD COLUMN face_photo_data TEXT;
+    ALTER TABLE patients ADD COLUMN biometric_hash TEXT;
+    ALTER TABLE patients ADD COLUMN biometric_finger TEXT;
+    """,
+    """
+    ALTER TABLE encounters ADD COLUMN diagnosis TEXT;
+    ALTER TABLE encounters ADD COLUMN clinical_notes TEXT;
+    ALTER TABLE encounters ADD COLUMN prescriptions TEXT;
+    ALTER TABLE diagnostic_results ADD COLUMN attachment_name TEXT;
+    ALTER TABLE diagnostic_results ADD COLUMN attachment_mime TEXT;
+    ALTER TABLE diagnostic_results ADD COLUMN attachment_data TEXT;
+    """,
+    """
+    CREATE TABLE patient_sessions (
+        token_hash TEXT PRIMARY KEY,
+        patient_id TEXT NOT NULL REFERENCES patients(patient_id),
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        revoked_at INTEGER
+    );
+    CREATE INDEX patient_session_expiry ON patient_sessions(expires_at);
+    """,
+    """
+    ALTER TABLE access_grants ADD COLUMN is_emergency INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE access_grants ADD COLUMN emergency_reason TEXT;
+    """,
 ]
 
 

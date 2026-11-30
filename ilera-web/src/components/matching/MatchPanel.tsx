@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { FlaskConical } from "lucide-react";
-import { createOrder, matchDiagnostics } from "@/lib/api/endpoints";
+import { createOrder, getPatientEncounters, matchDiagnostics } from "@/lib/api/endpoints";
+import { isApiError } from "@/lib/api/errors";
 import { TEST_CATALOG, findCatalogItem } from "@/lib/mocks/fixtures/catalog";
 import { StatusBanner } from "./StatusBanner";
 import { CandidateCard } from "./CandidateCard";
@@ -25,8 +27,29 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
   const [testCode, setTestCode] = useState("58410-2");
   const [encounterId, setEncounterId] = useState("");
   const [indication, setIndication] = useState("");
+
+  const encountersQuery = useQuery({
+    queryKey: ["patient-encounters", patientId],
+    queryFn: () => getPatientEncounters(patientId),
+  });
+  const encounters = useMemo(() => encountersQuery.data ?? [], [encountersQuery.data]);
+
+  useEffect(() => {
+    if (!encounterId && encounters.length > 0) {
+      setEncounterId(encounters[0]!.encounter_id);
+    }
+  }, [encounterId, encounters]);
   const [checking, setChecking] = useState(false);
   const [slowNotice, setSlowNotice] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+
+  const visibleCatalog = useMemo(
+    () =>
+      process.env.NEXT_PUBLIC_DEMO_MODE === "true" || process.env.NEXT_PUBLIC_USE_MOCKS === "true"
+        ? TEST_CATALOG
+        : TEST_CATALOG.filter((item) => item.category !== "demo_edge_case"),
+    []
+  );
 
   const [currentOrder, setCurrentOrder] = useState<TestOrder | null>(null);
   const [matchResult, setMatchResult] = useState<MatchResponse | null>(null);
@@ -48,11 +71,18 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
 
   const handleRequestTest = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedEncounter = encounterId.trim();
+    if (!trimmedEncounter && process.env.NEXT_PUBLIC_USE_MOCKS !== "true") {
+      setOrderError("Create a visit in the New visit tab first, or enter a valid encounter ID.");
+      return;
+    }
+
     const item = findCatalogItem(testCode);
     const displayName = item?.displayName ?? testCode;
 
     setChecking(true);
     setSlowNotice(false);
+    setOrderError(null);
     setMatchResult(null);
     setCurrentOrder(null);
     setActiveDecisionTarget(null);
@@ -64,13 +94,13 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
     }, 2000);
 
     try {
-      const fingerprint = JSON.stringify({ patientId, encounterId, testCode, indication });
+      const fingerprint = JSON.stringify({ patientId, encounterId: trimmedEncounter, testCode, indication });
       if (pendingOrder.current?.fingerprint !== fingerprint) {
         pendingOrder.current = { fingerprint, key: crypto.randomUUID() };
       }
       const order = await createOrder({
         patient_id: patientId,
-        encounter_id: encounterId.trim(),
+        encounter_id: trimmedEncounter,
         test_code: testCode,
         test_name: displayName,
         specimen: item?.specimen || undefined,
@@ -110,12 +140,16 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
           message: "Intelligence matching unavailable. Proceed with manual clinical workflow.",
         });
       }
-    } catch {
-      setMatchResult({
-        status: "SERVICE_UNAVAILABLE",
-        candidates: [],
-        message: "Intelligence matching unavailable. Proceed with manual clinical workflow.",
-      });
+    } catch (err) {
+      if (isApiError(err) && !err.isServiceUnavailable) {
+        setOrderError(err.message);
+      } else {
+        setMatchResult({
+          status: "SERVICE_UNAVAILABLE",
+          candidates: [],
+          message: "Intelligence matching unavailable. Proceed with manual clinical workflow.",
+        });
+      }
     } finally {
       if (slowTimerRef.current) window.clearTimeout(slowTimerRef.current);
       setSlowNotice(false);
@@ -136,29 +170,49 @@ export function MatchPanel({ patientId }: MatchPanelProps) {
         onSubmit={handleRequestTest}
         noValidate
         autoComplete="off"
-        className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6"
+        className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_1px_2px_rgba(14,47,42,0.04)]"
       >
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-[var(--ink)]">Request diagnostic test</h2>
-          <p className="text-sm text-[var(--muted)]">
-            ILERA checks authorized history for compatible prior results. A matching outage does not cancel a saved order.
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold text-[var(--ink)]">Request diagnostic test</h2>
+
+        {orderError && (
+          <Banner tone="danger" onDismiss={() => setOrderError(null)}>
+            {orderError}
+          </Banner>
+        )}
+
+        {!encountersQuery.isLoading && encounters.length === 0 && (
+          <Banner tone="review" title="No visit logged at this facility yet">
+            Log a visit in the <strong>New visit</strong> tab first, or enter an encounter ID below.
+          </Banner>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Encounter ID from this facility's check-in"
-            required
-            value={encounterId}
-            onChange={(e) => setEncounterId(e.target.value)}
-            placeholder="enc_..."
-          />
+          {encounters.length > 0 ? (
+            <Select
+              label="Facility encounter"
+              required
+              value={encounterId}
+              onChange={(e) => setEncounterId(e.target.value)}
+              options={encounters.map((enc) => ({
+                value: enc.encounter_id,
+                label: `${enc.visit_type} · ${enc.department} (${enc.encounter_id.slice(0, 12)}…)`,
+              }))}
+            />
+          ) : (
+            <Input
+              label="Encounter ID"
+              required
+              value={encounterId}
+              onChange={(e) => setEncounterId(e.target.value)}
+              placeholder="enc_..."
+            />
+          )}
           <Select
             label="Test to order"
             required
             value={testCode}
             onChange={(e) => setTestCode(e.target.value)}
-            options={TEST_CATALOG.map((item) => ({
+            options={visibleCatalog.map((item) => ({
               value: item.code,
               label: `${item.displayName}${item.category === "demo_edge_case" ? "" : ` (${item.code})`}`,
             }))}

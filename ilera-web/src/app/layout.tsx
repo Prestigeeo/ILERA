@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ILERA — Connected Care",
-  description: "One patient. One card. Connected care. Synthetic clinical workflow demonstration.",
+  description: "One patient. One card. Connected care.",
 };
 
 export default function RootLayout({

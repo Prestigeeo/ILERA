@@ -508,7 +508,7 @@ export const handlers = [
       );
     }
 
-    const durationMins = body.duration_minutes ?? 10;
+    const durationMins = body.duration_minutes ?? 30;
     const now = Date.now();
     grant.status = "APPROVED";
     grant.expires_at = new Date(now + durationMins * 60_000).toISOString();
@@ -554,6 +554,20 @@ export const handlers = [
   }),
 
   // ---- Encounters ----
+  http.get(api("/patients/:id/encounters"), async ({ params, request }) => {
+    await maybeDelay();
+    const staff = getStaffFromToken(request.headers.get("Authorization"));
+    if (!staff) return HttpResponse.json({ code: "AUTH_MISSING" }, { status: 401 });
+    if (staff.role === "FACILITY_ADMIN") {
+      return HttpResponse.json({ code: "ROLE_FORBIDDEN" }, { status: 403 });
+    }
+    const patientId = decodeURIComponent(String(params.id));
+    const list = getMockState().encounters.filter(
+      (e) => e.patient_id === patientId && e.facility_id === staff.facility_id
+    );
+    return HttpResponse.json(list);
+  }),
+
   http.post(api("/encounters"), async ({ request }) => {
     await maybeDelay();
     const staff = getStaffFromToken(request.headers.get("Authorization"));

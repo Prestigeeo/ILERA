@@ -17,6 +17,7 @@ ACTION_ALIASES = {
     "RESULT_SUBMITTED": "DIAGNOSTIC_RESULT_RECORDED",
     "CLINICAL_HISTORY_VIEWED": "CLINICAL_HISTORY_READ",
     "DIAGNOSTIC_MATCH_CHECKED": "HISTORICAL_MATCH_REQUESTED",
+    "EMERGENCY_ACCESS": "EMERGENCY_ACCESS_GRANTED",
 }
 
 
@@ -48,7 +49,7 @@ def audit_router(database, current_staff, clock):
         limit: int = Query(default=100, ge=1, le=200),
         cursor: str | None = Query(default=None, pattern=r"^[0-9]{1,12}:[a-f0-9]{32}$"),
     ):
-        if staff.role not in {"CLINICIAN", "FACILITY_ADMIN"}:
+        if staff.role not in {"FACILITY_ADMIN"}:
             deny(403, "ROLE_FORBIDDEN", "This role cannot read facility audit events.")
         if from_date and to_date and from_date > to_date:
             deny(422, "INVALID_DATE_RANGE", "From date must not follow to date.")

@@ -15,7 +15,7 @@ PASSWORD = "Synthetic-test-password-123!"
 
 @pytest.fixture
 def setup(tmp_path):
-    settings = Settings(database_path=tmp_path / "demo.sqlite3", login_limit=20)
+    settings = Settings(database_path=tmp_path / "demo.sqlite3", login_limit=20, expose_staff_otp=True)
     database = Database(settings.database_path)
     seed_demo(database, PASSWORD)
     now = [1_800_000_000.0]

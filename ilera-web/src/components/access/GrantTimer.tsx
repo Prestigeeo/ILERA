@@ -70,11 +70,16 @@ export function GrantTimer({ grant, onExpiredOrRevoked }: GrantTimerProps) {
     <div className="space-y-2" aria-live="polite">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Badge tone={isLow ? "review" : "verified"} icon={<Clock className="h-3.5 w-3.5" />}>
-            Access active · <span className="font-mono">{formatCountdown(remaining)}</span>
+          <Badge
+            tone={grant.is_emergency ? "danger" : isLow ? "review" : "verified"}
+            icon={<Clock className="h-3.5 w-3.5" />}
+          >
+            {grant.is_emergency ? "Emergency access" : "Access active"} ·{" "}
+            <span className="font-mono">{formatCountdown(remaining)}</span>
           </Badge>
           <span className="text-[var(--ink)]">
-            <strong>Purpose:</strong> {grant.purpose}
+            <strong>Purpose:</strong>{" "}
+            {grant.is_emergency && grant.emergency_reason ? grant.emergency_reason : grant.purpose}
           </span>
           <span className="text-[var(--muted)]">
             Scope: {grant.scope.map((s) => (s === "DIAGNOSTIC_RESULTS" ? "Diagnostic results" : "Demographics")).join(", ")}

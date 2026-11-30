@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ExternalLink, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck } from "lucide-react";
 import {
   approveAccessRequest,
   createAccessRequest,
   getAccessRequest,
+  requestEmergencyAccess,
+  revokeGrant,
 } from "@/lib/api/endpoints";
 import { isApiError } from "@/lib/api/errors";
-import { Banner, Button, Checkbox, Input, Select } from "@/components/ui";
+import { Banner, Button, Checkbox, Dialog, Input, Select, Textarea } from "@/components/ui";
 import type { AccessGrant, GrantScope, Staff } from "@/types/domain";
 
 const APPROVAL_METHOD =
@@ -45,15 +46,28 @@ export function AccessRequestPanel({
   endedNotice,
   onApproved,
 }: AccessRequestPanelProps) {
-  const [purpose, setPurpose] = useState<string>(() => defaultPurposeForRole(staff.role));
+  const purpose = defaultPurposeForRole(staff.role);
   const [scopes, setScopes] = useState<GrantScope[]>(() => defaultScopesForRole(staff.role));
   const [submitting, setSubmitting] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [activeRequest, setActiveRequest] = useState<AccessGrant | null>(null);
   const [timedOut, setTimedOut] = useState(false);
   const [deniedCooldown, setDeniedCooldown] = useState(0);
   const [otpInput, setOtpInput] = useState("");
   const [otpSubmitting, setOtpSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Subtle Clinician-only Emergency Access modal state
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [emergencyCategory, setEmergencyCategory] = useState<
+    | "Unconscious or unable to consent"
+    | "Life-threatening emergency"
+    | "Altered mental state"
+  >("Unconscious or unable to consent");
+  const [emergencyReason, setEmergencyReason] = useState("");
+  const [emergencyAttested, setEmergencyAttested] = useState(false);
+  const [emergencySubmitting, setEmergencySubmitting] = useState(false);
+  const [emergencyError, setEmergencyError] = useState<string | null>(null);
 
   const pollStartRef = useRef<number>(0);
 
@@ -148,7 +162,7 @@ export function AccessRequestPanel({
     try {
       const approved = await approveAccessRequest(activeRequest.grant_id, {
         otp_code: otpInput.trim(),
-        duration_minutes: 10,
+        duration_minutes: 30,
       });
       setActiveRequest(approved);
       onApproved(approved);
@@ -164,24 +178,46 @@ export function AccessRequestPanel({
   };
 
   const isClerk = staff.role === "REGISTRATION_CLERK";
-  const approvalUrl = activeRequest
-    ? `/patient/approve/${encodeURIComponent(activeRequest.grant_id)}`
-    : null;
+  const isClinician = staff.role === "CLINICIAN";
+
+  const handleEmergencySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmergencyError(null);
+    if (emergencyReason.trim().length < 10) {
+      setEmergencyError("Provide a brief clinical justification (at least 10 characters).");
+      return;
+    }
+    if (!emergencyAttested) {
+      setEmergencyError("Confirm the emergency accountability attestation before proceeding.");
+      return;
+    }
+    setEmergencySubmitting(true);
+    try {
+      const grant = await requestEmergencyAccess({
+        patient_id: patientId,
+        category: emergencyCategory,
+        reason: emergencyReason.trim(),
+        attested: true,
+        duration_minutes: 30,
+      });
+      setEmergencyOpen(false);
+      setActiveRequest(grant);
+      onApproved(grant);
+    } catch (err) {
+      setEmergencyError(isApiError(err) ? err.message : "Could not activate emergency access.");
+    } finally {
+      setEmergencySubmitting(false);
+    }
+  };
 
   return (
     <section
       aria-labelledby="access-request-heading"
       className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6"
     >
-      <div className="space-y-1">
-        <h2 id="access-request-heading" className="text-lg font-semibold text-[var(--ink)]">
-          Request patient approval
-        </h2>
-        <p className="text-[15px] text-[var(--muted)]">
-          Records stay locked until the patient approves a time-limited grant for{" "}
-          <strong>{staff.facility_name}</strong>.
-        </p>
-      </div>
+      <h2 id="access-request-heading" className="text-lg font-semibold text-[var(--ink)]">
+        Request patient approval
+      </h2>
 
       {endedNotice && (
         <Banner tone="review" title="Access ended">
@@ -189,7 +225,11 @@ export function AccessRequestPanel({
         </Banner>
       )}
 
-      {error && <Banner tone="danger">{error}</Banner>}
+      {error && (
+        <Banner tone="danger" onDismiss={() => setError(null)}>
+          {error}
+        </Banner>
+      )}
 
       {activeRequest?.status === "DENIED" && (
         <Banner
@@ -237,28 +277,36 @@ export function AccessRequestPanel({
               Request timed out. Send a new request.
             </Banner>
           ) : (
-            <Banner tone="info" title="Waiting for patient approval">
-              The patient must review and approve access on their screen for{" "}
-              <strong>{activeRequest.purpose}</strong>.
-            </Banner>
-          )}
-
-          {approvalUrl && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] p-3.5 text-sm">
-              <div>
-                <div className="font-medium text-[var(--ink)]">Patient approval link</div>
-                <div className="font-mono text-xs text-[var(--muted)]">{approvalUrl}</div>
-              </div>
-              <Link href={approvalUrl} target="_blank" rel="noopener noreferrer">
+            <Banner
+              tone="info"
+              title="Waiting for patient approval"
+              action={
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
-                  leftIcon={<ExternalLink className="h-4 w-4" />}
+                  loading={cancelling}
+                  onClick={async () => {
+                    if (!activeRequest) return;
+                    setCancelling(true);
+                    try {
+                      await revokeGrant(activeRequest.grant_id);
+                    } catch {
+                      // Clear pending view even if already ended
+                    } finally {
+                      setCancelling(false);
+                      setActiveRequest(null);
+                      setOtpInput("");
+                      setError(null);
+                    }
+                  }}
                 >
-                  Open patient approval screen
+                  Cancel request
                 </Button>
-              </Link>
-            </div>
+              }
+            >
+              Ask the patient to approve <strong>{activeRequest.purpose}</strong> in their ILERA
+              Patient Portal, or read out their 6-digit approval code below.
+            </Banner>
           )}
 
           {APPROVAL_METHOD === "otp" && (
@@ -267,10 +315,7 @@ export function AccessRequestPanel({
               className="space-y-3 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] p-4"
             >
               <p className="text-sm font-medium text-[var(--ink)]">
-                Ask the patient for the 6-digit code{" "}
-                <span className="text-xs font-normal text-[var(--muted)]">
-                  (Simulated OTP for demo)
-                </span>
+                Enter the 6-digit approval code provided by the patient
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <div className="w-48">
@@ -301,16 +346,11 @@ export function AccessRequestPanel({
       {(!activeRequest || activeRequest.status === "EXPIRED" || activeRequest.status === "REVOKED") && (
         <form onSubmit={handleRequestAccess} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select
+            <Input
               label="Purpose of access"
-              required
               value={purpose}
-              onChange={(e) => setPurpose(e.target.value)}
-              options={[
-                { value: "Diagnostic review", label: "Diagnostic review" },
-                { value: "Registration only", label: "Registration only" },
-                { value: "Result entry", label: "Result entry" },
-              ]}
+              readOnly
+              disabled
             />
             <Input
               label="Requesting facility"
@@ -321,15 +361,15 @@ export function AccessRequestPanel({
           </div>
 
           <fieldset className="space-y-1">
-            <legend className="text-sm font-medium text-[var(--ink)]">Requested scope</legend>
+            <legend className="text-sm font-medium text-[var(--ink)]">Scope</legend>
             <Checkbox
-              label="Demographics (name, DOB, contact for registration)"
+              label="Demographics"
               checked={scopes.includes("DEMOGRAPHICS")}
               onChange={() => toggleScope("DEMOGRAPHICS")}
             />
             {!isClerk && (
               <Checkbox
-                label="Diagnostic results (authorized clinical history and matching)"
+                label="Diagnostic results"
                 checked={scopes.includes("DIAGNOSTIC_RESULTS")}
                 onChange={() => toggleScope("DIAGNOSTIC_RESULTS")}
               />
@@ -346,6 +386,102 @@ export function AccessRequestPanel({
           </Button>
         </form>
       )}
+
+      {/* Subtle Clinician-only Emergency Access trigger */}
+      {isClinician && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+          <span>Patient unconscious or unable to approve?</span>
+          <button
+            type="button"
+            onClick={() => {
+              setEmergencyError(null);
+              setEmergencyOpen(true);
+            }}
+            className="inline-flex items-center gap-1 font-medium text-[var(--danger)] hover:underline cursor-pointer"
+          >
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Emergency access</span>
+          </button>
+        </div>
+      )}
+
+      <Dialog
+        open={emergencyOpen}
+        onClose={() => setEmergencyOpen(false)}
+        title="Emergency clinical access"
+        description="Grants 30-minute access without patient approval. Flagged immediately in the Facility Admin audit trail and visible to the patient."
+      >
+        <form onSubmit={handleEmergencySubmit} className="space-y-4" noValidate>
+          {emergencyError && (
+            <Banner tone="danger" onDismiss={() => setEmergencyError(null)}>
+              {emergencyError}
+            </Banner>
+          )}
+
+          <Select
+            label="Emergency category"
+            required
+            value={emergencyCategory}
+            onChange={(e) =>
+              setEmergencyCategory(
+                e.target.value as
+                  | "Unconscious or unable to consent"
+                  | "Life-threatening emergency"
+                  | "Altered mental state"
+              )
+            }
+            options={[
+              {
+                value: "Unconscious or unable to consent",
+                label: "Unconscious or unable to consent",
+              },
+              {
+                value: "Life-threatening emergency",
+                label: "Life-threatening emergency",
+              },
+              {
+                value: "Altered mental state",
+                label: "Altered mental state",
+              },
+            ]}
+          />
+
+          <Textarea
+            label="Clinical justification"
+            required
+            value={emergencyReason}
+            onChange={(e) => setEmergencyReason(e.target.value)}
+            placeholder="e.g. Patient arrived unconscious at A&E; need medication history and recent lab results."
+          />
+
+          <div className="rounded-[6px] border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-3 py-1">
+            <Checkbox
+              label="I confirm this is a genuine medical emergency and accept audit review by Facility Administration."
+              checked={emergencyAttested}
+              onChange={(e) => setEmergencyAttested(e.target.checked)}
+            />
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={emergencySubmitting}
+              onClick={() => setEmergencyOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="danger"
+              loading={emergencySubmitting}
+              leftIcon={<AlertTriangle className="h-4 w-4" />}
+            >
+              Activate 30-min emergency access
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </section>
   );
 }

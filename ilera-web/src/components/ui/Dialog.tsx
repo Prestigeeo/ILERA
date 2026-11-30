@@ -8,11 +8,20 @@ export interface DialogProps {
   onClose: () => void;
   title: string;
   description?: string;
+  size?: "md" | "xl";
   children: React.ReactNode;
   footer?: React.ReactNode;
 }
 
-export function Dialog({ open, onClose, title, description, children, footer }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  size = "md",
+  children,
+  footer,
+}: DialogProps) {
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -50,7 +59,9 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6 transition-transform duration-150"
+        className={`w-full ${
+          size === "xl" ? "max-w-3xl" : "max-w-lg"
+        } max-h-[90vh] overflow-y-auto rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-xl transition-transform duration-150`}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">

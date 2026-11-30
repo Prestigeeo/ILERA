@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Header
 from ilera_core.authorization import active_grant, require_patient_access
 from ilera_core.clinical_schemas import (
     Demographics,
+    EncounterClinicalUpdateInput,
     EncounterInput,
     EncounterResponse,
     PatientSummaryResponse,
@@ -53,7 +54,29 @@ def remember(connection, staff: Staff, operation: str, key: str | None, fingerpr
         )
 
 
+def encounter_response(row):
+    keys = row.keys()
+    raw_rx = row["prescriptions"] if "prescriptions" in keys else None
+    prescriptions = json.loads(raw_rx) if raw_rx else []
+    return EncounterResponse(
+        encounter_id=row["encounter_id"],
+        patient_id=row["patient_id"],
+        facility_id=row["facility_id"],
+        facility_name=row["facility_name"] if "facility_name" in keys else None,
+        visit_type=row["visit_type"],
+        department=row["department"],
+        presenting_complaint=row["presenting_complaint"],
+        diagnosis=row["diagnosis"] if "diagnosis" in keys else None,
+        clinical_notes=row["clinical_notes"] if "clinical_notes" in keys else None,
+        prescriptions=prescriptions,
+        created_at=iso(row["created_at"]),
+        registration_duration_seconds=row["registration_duration_seconds"],
+        registration_mode=row["registration_mode"],
+    )
+
+
 def result_response(row):
+    keys = row.keys()
     return ResultResponse(
         result_id=row["result_id"],
         patient_id=row["patient_id"],
@@ -65,6 +88,9 @@ def result_response(row):
         unit=row["unit"],
         specimen=row["specimen"],
         report=row["report"],
+        attachment_name=row["attachment_name"] if "attachment_name" in keys else None,
+        attachment_mime=row["attachment_mime"] if "attachment_mime" in keys else None,
+        attachment_data=row["attachment_data"] if "attachment_data" in keys else None,
         source=row["source_name"],
         source_facility_id=row["facility_id"],
         recorded_by=row["recorded_by"],
@@ -103,8 +129,16 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
             if prior is not None:
                 return prior
             encounter_id = "enc_" + secrets.token_hex(16)
+            # Only clinicians may record clinical diagnosis / prescriptions during visit creation.
+            diagnosis = payload.diagnosis if staff.role == "CLINICIAN" else None
+            clinical_notes = payload.clinical_notes if staff.role == "CLINICIAN" else None
+            prescriptions = payload.prescriptions if staff.role == "CLINICIAN" else []
             connection.execute(
-                "INSERT INTO encounters VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO encounters "
+                "(encounter_id,patient_id,facility_id,created_by,grant_id,visit_type,department,"
+                "presenting_complaint,created_at,registration_duration_seconds,registration_mode,"
+                "diagnosis,clinical_notes,prescriptions) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     encounter_id,
                     payload.patient_id,
@@ -117,17 +151,104 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
                     now,
                     payload.registration_duration_seconds,
                     payload.registration_mode,
+                    diagnosis,
+                    clinical_notes,
+                    json.dumps(prescriptions) if prescriptions else None,
                 ),
             )
             result = EncounterResponse(
                 encounter_id=encounter_id,
+                patient_id=payload.patient_id,
                 facility_id=staff.facility_id,
+                facility_name=staff.facility_name,
+                visit_type=payload.visit_type,
+                department=payload.department,
+                presenting_complaint=payload.presenting_complaint,
+                diagnosis=diagnosis,
+                clinical_notes=clinical_notes,
+                prescriptions=prescriptions,
                 created_at=iso(now),
-                **payload.model_dump(),
+                registration_duration_seconds=payload.registration_duration_seconds,
+                registration_mode=payload.registration_mode,
             )
             audit(connection, staff, "ENCOUNTER_CREATED", encounter_id, now)
             remember(connection, staff, "encounters", idempotency_key, fingerprint, result)
             return result
+
+    @router.patch(
+        "/encounters/{encounter_id}",
+        response_model=EncounterResponse,
+        response_model_exclude_none=True,
+    )
+    def update_encounter_clinical(
+        encounter_id: str,
+        payload: EncounterClinicalUpdateInput,
+        staff: Staff = Depends(current_staff),
+    ):
+        with database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            now = int(clock())
+            if staff.role != "CLINICIAN":
+                deny(403, "ROLE_FORBIDDEN", "Only clinicians may update diagnosis or prescriptions.")
+            row = connection.execute(
+                "SELECT e.*, f.name AS facility_name FROM encounters e "
+                "JOIN facilities f ON f.facility_id=e.facility_id "
+                "WHERE e.encounter_id=? AND e.facility_id=?",
+                (encounter_id, staff.facility_id),
+            ).fetchone()
+            if row is None:
+                deny(404, "ENCOUNTER_NOT_FOUND", "Encounter not found at this facility.")
+            require_patient_access(
+                connection,
+                staff,
+                row["patient_id"],
+                "DIAGNOSTIC_RESULTS",
+                now,
+                allowed_roles={"CLINICIAN"},
+                purpose="Diagnostic review",
+            )
+            connection.execute(
+                "UPDATE encounters SET diagnosis=?, clinical_notes=?, prescriptions=? WHERE encounter_id=?",
+                (
+                    payload.diagnosis,
+                    payload.clinical_notes,
+                    json.dumps(payload.prescriptions) if payload.prescriptions else None,
+                    encounter_id,
+                ),
+            )
+            updated = connection.execute(
+                "SELECT e.*, f.name AS facility_name FROM encounters e "
+                "JOIN facilities f ON f.facility_id=e.facility_id WHERE e.encounter_id=?",
+                (encounter_id,),
+            ).fetchone()
+            audit(connection, staff, "ENCOUNTER_CLINICAL_UPDATED", encounter_id, now)
+            return encounter_response(updated)
+
+    @router.get(
+        "/patients/{patient_id}/encounters",
+        response_model=list[EncounterResponse],
+        response_model_exclude_none=True,
+    )
+    def list_encounters(patient_id: str, staff: Staff = Depends(current_staff)):
+        with database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            now = int(clock())
+            require_patient_access(
+                connection,
+                staff,
+                patient_id,
+                "DEMOGRAPHICS",
+                now,
+                allowed_roles={"REGISTRATION_CLERK", "CLINICIAN", "LAB_PERSONNEL"},
+            )
+            rows = connection.execute(
+                "SELECT e.*, f.name AS facility_name FROM encounters e "
+                "JOIN facilities f ON f.facility_id=e.facility_id "
+                "WHERE e.patient_id=? AND e.facility_id=? "
+                "ORDER BY e.created_at DESC, e.rowid DESC LIMIT 25",
+                (patient_id, staff.facility_id),
+            ).fetchall()
+            return [encounter_response(row) for row in rows]
 
     @router.post("/results", response_model=ResultResponse, response_model_exclude_none=True, status_code=201)
     def submit_result(
@@ -161,7 +282,12 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
                 return prior
             result_id = "res_" + secrets.token_hex(16)
             connection.execute(
-                "INSERT INTO diagnostic_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO diagnostic_results "
+                "(result_id,patient_id,encounter_id,facility_id,source_name,recorded_by,grant_id,"
+                "test_code,display_name,collection_date,value,unit,specimen,report,attested,"
+                "verification_status,recorded_at,provenance_ref,"
+                "attachment_name,attachment_mime,attachment_data) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     result_id,
                     payload.patient_id,
@@ -181,6 +307,9 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
                     "VERIFIED" if payload.attested else "UNVERIFIED",
                     now,
                     "prov_" + secrets.token_hex(16),
+                    payload.attachment_name,
+                    payload.attachment_mime,
+                    payload.attachment_data,
                 ),
             )
             result = result_response(
@@ -218,6 +347,7 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
                     **{k: patient[k] for k in ("name", "dob", "sex", "phone", "address")}
                 )
             results = []
+            visits = []
             missing = []
             if can_results:
                 rows = connection.execute(
@@ -225,6 +355,13 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
                     (patient_id,),
                 ).fetchall()
                 results = [result_response(row) for row in rows[:100]]
+                visit_rows = connection.execute(
+                    "SELECT e.*, f.name AS facility_name FROM encounters e "
+                    "JOIN facilities f ON f.facility_id=e.facility_id "
+                    "WHERE e.patient_id=? ORDER BY e.created_at DESC, e.rowid DESC LIMIT 50",
+                    (patient_id,),
+                ).fetchall()
+                visits = [encounter_response(row) for row in visit_rows]
                 if len(rows) > 100:
                     missing.append(
                         "Only the latest 100 authorized results are shown; older records remain stored."
@@ -236,7 +373,11 @@ def clinical_router(database: Database, current_staff: Callable, clock: Callable
                 missing.append("Diagnostic history is not included for this role or grant scope.")
                 audit(connection, staff, "DEMOGRAPHIC_SUMMARY_READ", patient_id, now)
             return PatientSummaryResponse(
-                patient_id=patient_id, demographics=demographics, results=results, missing_information=missing
+                patient_id=patient_id,
+                demographics=demographics,
+                results=results,
+                visits=visits,
+                missing_information=missing,
             )
 
     @router.get("/results/{result_id}", response_model=ResultResponse, response_model_exclude_none=True)

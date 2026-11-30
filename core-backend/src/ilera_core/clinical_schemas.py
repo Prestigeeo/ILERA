@@ -12,6 +12,9 @@ class EncounterInput(BaseModel):
     visit_type: str = Field(min_length=1, max_length=100)
     department: str = Field(min_length=1, max_length=100)
     presenting_complaint: str = Field(min_length=3, max_length=2000)
+    diagnosis: str | None = Field(default=None, max_length=500)
+    clinical_notes: str | None = Field(default=None, max_length=4000)
+    prescriptions: list[str] = Field(default_factory=list, max_length=30)
     registration_duration_seconds: float | None = Field(default=None, ge=0, le=86400, allow_inf_nan=False)
     registration_mode: Literal["card_assisted", "manual_reentry"] | None = None
 
@@ -19,6 +22,19 @@ class EncounterInput(BaseModel):
     def timing_pair(self):
         if (self.registration_duration_seconds is None) != (self.registration_mode is None):
             raise ValueError("Timing and registration mode must be supplied together.")
+        self.prescriptions = [p.strip() for p in self.prescriptions if p and p.strip()]
+        return self
+
+
+class EncounterClinicalUpdateInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    diagnosis: str | None = Field(default=None, max_length=500)
+    clinical_notes: str | None = Field(default=None, max_length=4000)
+    prescriptions: list[str] = Field(default_factory=list, max_length=30)
+
+    @model_validator(mode="after")
+    def clean_prescriptions(self):
+        self.prescriptions = [p.strip() for p in self.prescriptions if p and p.strip()]
         return self
 
 
@@ -26,12 +42,19 @@ class EncounterResponse(BaseModel):
     encounter_id: str
     patient_id: str
     facility_id: str
+    facility_name: str | None = None
     visit_type: str
     department: str
     presenting_complaint: str
+    diagnosis: str | None = None
+    clinical_notes: str | None = None
+    prescriptions: list[str] = Field(default_factory=list)
     created_at: str
     registration_duration_seconds: float | None = None
     registration_mode: str | None = None
+
+
+ALLOWED_ATTACHMENT_MIMES = {"application/pdf", "image/png", "image/jpeg", "image/webp"}
 
 
 class ResultInput(BaseModel):
@@ -41,11 +64,26 @@ class ResultInput(BaseModel):
     test_code: str = Field(min_length=1, max_length=100)
     display_name: str = Field(min_length=1, max_length=200)
     date: date
-    value: str = Field(min_length=1, max_length=2000)
-    unit: str = Field(min_length=1, max_length=100)
+    value: str = Field(default="", max_length=2000)
+    unit: str = Field(default="", max_length=100)
     specimen: str | None = Field(default=None, max_length=200)
     report: str | None = Field(default=None, max_length=10000)
+    attachment_name: str | None = Field(default=None, max_length=255)
+    attachment_mime: str | None = Field(default=None, max_length=100)
+    attachment_data: str | None = Field(default=None, max_length=6_000_000)
     attested: bool = Field(strict=True)
+
+    @model_validator(mode="after")
+    def require_value_or_attachment(self):
+        has_attachment = bool(self.attachment_data)
+        if has_attachment:
+            if self.attachment_mime not in ALLOWED_ATTACHMENT_MIMES:
+                raise ValueError("Unsupported report file type. Upload PDF, PNG, JPEG, or WebP.")
+            if not self.attachment_name:
+                self.attachment_name = "lab-report"
+        if not has_attachment and (not self.value or not self.unit):
+            raise ValueError("Enter a result value and unit, or upload the full lab report file.")
+        return self
 
 
 class ResultResponse(BaseModel):
@@ -59,6 +97,9 @@ class ResultResponse(BaseModel):
     unit: str
     specimen: str | None = None
     report: str | None = None
+    attachment_name: str | None = None
+    attachment_mime: str | None = None
+    attachment_data: str | None = None
     source: str
     source_facility_id: str
     recorded_by: str
@@ -80,4 +121,5 @@ class PatientSummaryResponse(BaseModel):
     patient_id: str
     demographics: Demographics | None = None
     results: list[ResultResponse]
+    visits: list[EncounterResponse] = Field(default_factory=list)
     missing_information: list[str]

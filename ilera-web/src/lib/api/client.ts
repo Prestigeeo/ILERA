@@ -119,7 +119,13 @@ export async function apiRequest<T>(
           : null,
         path
       );
-      if (response.status === 401 && path !== "/auth/login" && path !== "/auth/me") {
+      if (
+        response.status === 401 &&
+        path !== "/auth/login" &&
+        path !== "/auth/me" &&
+        !path.startsWith("/patient-auth/") &&
+        !path.startsWith("/patient/me/")
+      ) {
         inMemoryBearerToken = null;
         onUnauthorizedHandler?.();
       }

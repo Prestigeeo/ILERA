@@ -33,12 +33,7 @@ export function ManualIdForm({ onLookup, loading, inputRef }: ManualIdFormProps)
       autoComplete="off"
       className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-5"
     >
-      <div className="space-y-0.5">
-        <h2 className="text-lg font-semibold text-[var(--ink)]">Manual Health ID lookup</h2>
-        <p className="text-sm text-[var(--muted)]">
-          Official fallback when the physical card is missing, damaged, or camera access is unavailable.
-        </p>
-      </div>
+      <h2 className="text-lg font-semibold text-[var(--ink)]">Manual Health ID lookup</h2>
 
       <Input
         ref={inputRef}

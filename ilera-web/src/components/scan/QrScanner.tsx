@@ -11,8 +11,7 @@ export interface QrScannerProps {
 }
 
 const DEBOUNCE_MS = 2000;
-const SHOW_DEMO_SCANS =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+const SHOW_DEMO_SCANS = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 interface ScannerController {
   stop: () => Promise<void>;
@@ -101,12 +100,7 @@ export function QrScanner({ onScan, onFallbackToManual, disabled }: QrScannerPro
   return (
     <div className="space-y-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <h2 className="text-lg font-semibold text-[var(--ink)]">Scan physical health card</h2>
-          <p className="text-sm text-[var(--muted)]">
-            Camera permission is requested only when you click Start scanning.
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold text-[var(--ink)]">Scan health card</h2>
 
         {!scanning ? (
           <Button
@@ -151,7 +145,7 @@ export function QrScanner({ onScan, onFallbackToManual, disabled }: QrScannerPro
       {SHOW_DEMO_SCANS && (
         <div className="space-y-2 border-t border-[var(--line)] pt-4">
           <div className="text-xs font-semibold text-[var(--muted)]">
-            Simulate physical QR scan (synthetic demo)
+            Demo: simulate a card scan
           </div>
           <div className="flex flex-wrap gap-2">
             <Button

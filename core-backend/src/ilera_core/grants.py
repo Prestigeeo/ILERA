@@ -9,7 +9,12 @@ from fastapi import APIRouter, Depends
 
 from ilera_core.authorization import ROLE_PURPOSE, ROLE_SCOPES, active_grant, effective_status
 from ilera_core.db import Database
-from ilera_core.grant_schemas import AccessRequestInput, ApprovalInput, GrantResponse
+from ilera_core.grant_schemas import (
+    AccessRequestInput,
+    ApprovalInput,
+    EmergencyAccessInput,
+    GrantResponse,
+)
 from ilera_core.identity import audit, deny, iso, patient_row
 from ilera_core.schemas import Staff
 
@@ -27,8 +32,11 @@ def owned_request(connection, grant_id: str, staff: Staff):
     return row
 
 
-def response_for(row, staff: Staff, now: int):
+def response_for(row, staff: Staff, now: int, *, expose_otp: bool = False):
     status = effective_status(row, now)
+    keys = row.keys()
+    is_emergency = bool(row["is_emergency"]) if "is_emergency" in keys else False
+    emergency_reason = row["emergency_reason"] if "emergency_reason" in keys else None
     return GrantResponse(
         grant_id=row["grant_id"],
         request_id=row["grant_id"],
@@ -44,12 +52,20 @@ def response_for(row, staff: Staff, now: int):
         expires_at=iso(row["expires_at"]) if row["expires_at"] is not None else None,
         server_time=iso(now),
         created_at=iso(row["created_at"]),
-        **({"simulated_otp": row["simulated_otp"]} if status == "PENDING" else {}),
-        approval_mode="SIMULATED_OTP",
+        **({"simulated_otp": row["simulated_otp"]} if expose_otp and status == "PENDING" else {}),
+        approval_mode="EMERGENCY_OVERRIDE" if is_emergency else "SIMULATED_OTP",
+        is_emergency=is_emergency,
+        emergency_reason=emergency_reason,
     )
 
 
-def grants_router(database: Database, current_staff: Callable, clock: Callable) -> APIRouter:
+def grants_router(
+    database: Database,
+    current_staff: Callable,
+    clock: Callable,
+    *,
+    expose_otp: bool = False,
+) -> APIRouter:
     router = APIRouter(tags=["Synthetic patient authorization"])
 
     @router.post(
@@ -95,6 +111,58 @@ def grants_router(database: Database, current_staff: Callable, clock: Callable) 
                 ),
             )
             audit(connection, staff, "ACCESS_REQUEST_CREATED_SIMULATED", grant_id, now)
+            return response_for(owned_request(connection, grant_id, staff), staff, now, expose_otp=expose_otp)
+
+    @router.post(
+        "/access-requests/emergency",
+        response_model=GrantResponse,
+        response_model_exclude_unset=True,
+        status_code=201,
+    )
+    def create_emergency_access(
+        payload: EmergencyAccessInput,
+        staff: Staff = Depends(current_staff),
+    ):
+        if staff.role != "CLINICIAN":
+            deny(403, "ROLE_FORBIDDEN", "Only clinicians may activate emergency access.")
+        now = int(clock())
+        grant_id = "grant_" + secrets.token_urlsafe(24)
+        full_reason = f"{payload.category}: {payload.reason}"
+        with database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            patient_row(connection, payload.patient_id)
+            previous = connection.execute(
+                "SELECT grant_id FROM access_grants WHERE patient_id=? AND actor_id=? "
+                "AND status IN ('PENDING','APPROVED')",
+                (payload.patient_id, staff.staff_id),
+            ).fetchall()
+            for row in previous:
+                connection.execute(
+                    "UPDATE access_grants SET status='REVOKED',ended_at=?,simulated_otp=NULL WHERE grant_id=?",
+                    (now, row["grant_id"]),
+                )
+                audit(connection, staff, "ACCESS_REQUEST_SUPERSEDED", row["grant_id"], now)
+            connection.execute(
+                "INSERT INTO access_grants "
+                "(grant_id,patient_id,facility_id,actor_id,actor_role,scope,purpose,"
+                "status,created_at,pending_expires_at,expires_at,approved_at,is_emergency,emergency_reason) "
+                "VALUES (?,?,?,?,?,?,?,'APPROVED',?,?,?,?,1,?)",
+                (
+                    grant_id,
+                    payload.patient_id,
+                    staff.facility_id,
+                    staff.staff_id,
+                    staff.role,
+                    json.dumps(["DEMOGRAPHICS", "DIAGNOSTIC_RESULTS"]),
+                    "Diagnostic review",
+                    now,
+                    now,
+                    now + payload.duration_minutes * 60,
+                    now,
+                    full_reason,
+                ),
+            )
+            audit(connection, staff, "EMERGENCY_ACCESS_GRANTED", grant_id, now)
             return response_for(owned_request(connection, grant_id, staff), staff, now)
 
     @router.get(
@@ -102,7 +170,9 @@ def grants_router(database: Database, current_staff: Callable, clock: Callable) 
     )
     def get_request(grant_id: str, staff: Staff = Depends(current_staff)):
         with database.connect() as connection:
-            return response_for(owned_request(connection, grant_id, staff), staff, int(clock()))
+            return response_for(
+                owned_request(connection, grant_id, staff), staff, int(clock()), expose_otp=expose_otp
+            )
 
     @router.get(
         "/patients/{patient_id}/active-grant",

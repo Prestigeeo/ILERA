@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, AlertTriangle, Info, WifiOff } from "lucide-react";
+import { AlertCircle, AlertTriangle, Info, WifiOff, X } from "lucide-react";
 
 export type BannerTone = "info" | "review" | "danger" | "unavailable";
 
@@ -10,6 +10,7 @@ export interface BannerProps {
   title?: string;
   children: React.ReactNode;
   action?: React.ReactNode;
+  onDismiss?: () => void;
   className?: string;
 }
 
@@ -41,7 +42,7 @@ function BannerIcon({ tone }: { tone: BannerTone }) {
   }
 }
 
-export function Banner({ tone, title, children, action, className = "" }: BannerProps) {
+export function Banner({ tone, title, children, action, onDismiss, className = "" }: BannerProps) {
   const role = tone === "danger" || tone === "review" ? "alert" : "status";
 
   return (
@@ -57,7 +58,21 @@ export function Banner({ tone, title, children, action, className = "" }: Banner
           <div className="text-[var(--ink)]">{children}</div>
         </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {(action || onDismiss) && (
+        <div className="flex shrink-0 items-center gap-2">
+          {action}
+          {onDismiss && (
+            <button
+              type="button"
+              onClick={onDismiss}
+              aria-label="Dismiss message"
+              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[6px] text-[var(--muted)] transition-colors hover:bg-black/5 hover:text-[var(--ink)] cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

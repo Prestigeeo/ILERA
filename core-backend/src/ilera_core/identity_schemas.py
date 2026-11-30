@@ -16,6 +16,9 @@ class EnrollmentInput(BaseModel):
     phone: str = Field(min_length=7, max_length=32)
     address: str = Field(min_length=3, max_length=500)
     next_of_kin: str = Field(default="", max_length=200)
+    face_photo_data: str | None = Field(default=None, max_length=700_000)
+    biometric_hash: str | None = Field(default=None, max_length=128)
+    biometric_finger: str | None = Field(default=None, max_length=32)
     override_duplicate: bool = False
     duplicate_override_reason: str | None = Field(default=None, max_length=500)
 
@@ -62,6 +65,9 @@ class PatientResponse(BaseModel):
     phone: str
     address: str
     next_of_kin: str
+    face_photo_data: str | None = None
+    biometric_hash: str | None = None
+    biometric_finger: str | None = None
     card_ref: str
     card_status: CardStatus
     issued_at: str
@@ -77,3 +83,12 @@ class MinimalIdentity(BaseModel):
     card_status: CardStatus
     issuer_facility: str
     issued_at: str
+
+
+class EmergencySearchCandidate(BaseModel):
+    patient_id: str
+    masked_id: str
+    name: str
+    age_band: str
+    issuer_facility: str
+    face_photo_data: str | None = None

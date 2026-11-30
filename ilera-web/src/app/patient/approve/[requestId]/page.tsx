@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getAccessRequest } from "@/lib/api/endpoints";
 import { ApprovalForm } from "@/components/access/ApprovalForm";
+import { IleraLogo } from "@/components/brand/IleraLogo";
 import { Banner, Skeleton } from "@/components/ui";
 import type { AccessGrant } from "@/types/domain";
 
@@ -35,17 +36,9 @@ export default function PatientApprovePage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-4 py-6">
-      <header className="mb-6 space-y-1 border-b border-[var(--line)] pb-4">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] bg-[var(--ink)] font-display text-xs font-bold text-white">
-            IL
-          </span>
-          <span className="font-display text-lg font-bold text-[var(--ink)]">ILERA</span>
-        </div>
+      <header className="mb-6 space-y-2 border-b border-[var(--line)] pb-4">
+        <IleraLogo size="sm" />
         <h1 className="pt-1 text-2xl font-semibold text-[var(--ink)]">Record access request</h1>
-        <p className="text-sm text-[var(--muted)]">
-          Simulated approval for synthetic data only. Open this screen in the requesting staff member’s signed-in browser; this is not patient identity verification.
-        </p>
       </header>
 
       {loading && (

@@ -27,7 +27,7 @@ function CropFrame({ children, label }: { children: React.ReactNode; label: stri
 }
 
 export function CardPrintSheet({ patient }: { patient: Patient }) {
-  const issuer = patient.issuer_facility ?? "Hospital A — Ikeja Community Health Center (Synthetic)";
+  const issuer = patient.issuer_facility ?? "OAUTHC";
 
   const handlePrint = () => {
     window.print();
@@ -62,6 +62,7 @@ export function CardPrintSheet({ patient }: { patient: Patient }) {
             issuerFacility={issuer}
             issuedAt={patient.issued_at}
             cardStatus={patient.card_status}
+            facePhotoData={patient.face_photo_data}
           />
         </CropFrame>
 
@@ -74,6 +75,7 @@ export function CardPrintSheet({ patient }: { patient: Patient }) {
             issuerFacility={issuer}
             issuedAt={patient.issued_at}
             cardStatus={patient.card_status}
+            facePhotoData={patient.face_photo_data}
           />
         </CropFrame>
       </div>

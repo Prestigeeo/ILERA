@@ -6,10 +6,11 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { getPatient } from "@/lib/api/endpoints";
+import { RoleGuard } from "@/lib/auth/guard";
 import { CardPrintSheet } from "@/components/card/CardPrintSheet";
 import { Banner, Button, Skeleton } from "@/components/ui";
 
-export default function CardPrintPage() {
+function CardPrintContent() {
   const params = useParams<{ patientId: string }>();
   const patientId = decodeURIComponent(params.patientId ?? "");
 
@@ -54,5 +55,13 @@ export default function CardPrintPage() {
       </div>
       <CardPrintSheet patient={patient} />
     </main>
+  );
+}
+
+export default function CardPrintPage() {
+  return (
+    <RoleGuard capability="ENROLL_AND_CARD">
+      <CardPrintContent />
+    </RoleGuard>
   );
 }

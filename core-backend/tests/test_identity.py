@@ -27,7 +27,7 @@ def login(client, email="clerk.a@ilera.demo"):
 
 @pytest.fixture
 def env(tmp_path):
-    settings = Settings(database_path=tmp_path / "demo.sqlite3", login_limit=100)
+    settings = Settings(database_path=tmp_path / "demo.sqlite3", login_limit=100, expose_staff_otp=True)
     database = Database(settings.database_path)
     seed_demo(database, PASSWORD)
     app = create_app(settings, lambda: 1_800_000_000)

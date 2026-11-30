@@ -69,6 +69,8 @@ export function mapHttpError(
       code,
       endpoint,
       message:
+        body?.error?.message ??
+        body?.message ??
         "You do not have access to this. Ask the patient to approve access, or contact your facility admin.",
     });
   }
@@ -78,7 +80,7 @@ export function mapHttpError(
       status: 404,
       code,
       endpoint,
-      message: "We could not find that record.",
+      message: body?.error?.message ?? body?.message ?? "We could not find that record.",
     });
   }
 

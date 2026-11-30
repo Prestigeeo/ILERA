@@ -12,6 +12,7 @@ from ilera_core.db import Database
 from ilera_core.identity_schemas import (
     CardInput,
     CardResponse,
+    EmergencySearchCandidate,
     EnrollmentInput,
     MinimalIdentity,
     PatientResponse,
@@ -19,7 +20,10 @@ from ilera_core.identity_schemas import (
 )
 from ilera_core.schemas import Staff
 
-MANAGERS = {"REGISTRATION_CLERK", "FACILITY_ADMIN"}
+# Card management and enrollment are strictly registration-clerk roles only.
+# FACILITY_ADMIN has no patient-facing access — governance data comes from aggregate endpoints.
+# LAB_PERSONNEL receives patient Health IDs directly and must request an active Result entry grant.
+MANAGERS = {"REGISTRATION_CLERK"}
 LOOKUP_ROLES = MANAGERS | {"CLINICIAN"}
 
 
@@ -61,7 +65,7 @@ def patient_row(connection, patient_id: str):
 
 def require_manager(staff: Staff, patient=None):
     if staff.role not in MANAGERS:
-        deny(403, "ROLE_FORBIDDEN", "This role cannot manage patient identity.")
+        deny(403, "ROLE_FORBIDDEN", "Only registration clerks may manage patient identity and cards.")
     # Card administration remains at the enrolling facility. Demographic sharing has
     # its own grant checks; a demographic grant does not authorize card replacement.
     if patient is not None and patient["enrollment_facility_id"] != staff.facility_id:
@@ -110,11 +114,15 @@ def card_fields(connection, patient):
 
 
 def full_patient(connection, patient):
+    keys = patient.keys()
     return PatientResponse(
         **{
             key: patient[key]
             for key in ("patient_id", "name", "dob", "sex", "phone", "address", "next_of_kin")
         },
+        face_photo_data=patient["face_photo_data"] if "face_photo_data" in keys else None,
+        biometric_hash=patient["biometric_hash"] if "biometric_hash" in keys else None,
+        biometric_finger=patient["biometric_finger"] if "biometric_finger" in keys else None,
         **card_fields(connection, patient),
     )
 
@@ -178,7 +186,11 @@ def identity_router(database: Database, current_staff: Callable, clock: Callable
                 )
             patient_id = new_health_id(connection)
             connection.execute(
-                "INSERT INTO patients VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO patients "
+                "(patient_id,name,normalized_name,dob,sex,phone,normalized_phone,address,next_of_kin,"
+                "enrollment_facility_id,enrolled_by,enrolled_at,duplicate_override_reason,"
+                "face_photo_data,biometric_hash,biometric_finger) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     patient_id,
                     payload.name,
@@ -193,6 +205,9 @@ def identity_router(database: Database, current_staff: Callable, clock: Callable
                     staff.staff_id,
                     now,
                     payload.duplicate_override_reason if payload.override_duplicate else None,
+                    payload.face_photo_data,
+                    payload.biometric_hash,
+                    payload.biometric_finger,
                 ),
             )
             audit(connection, staff, "PATIENT_ENROLLED", patient_id, now)
@@ -233,6 +248,58 @@ def identity_router(database: Database, current_staff: Callable, clock: Callable
             return MinimalIdentity(
                 patient_id=patient["patient_id"], name=patient["name"], age_band=band, **fields
             )
+
+    @router.get(
+        "/patients/emergency-search",
+        response_model=list[EmergencySearchCandidate],
+        response_model_exclude_none=True,
+    )
+    def emergency_search(
+        q: str = Query(..., min_length=2, max_length=120),
+        dob: date | None = Query(default=None),
+        staff: Staff = Depends(current_staff),
+    ):
+        if staff.role != "CLINICIAN":
+            deny(403, "ROLE_FORBIDDEN", "Only clinicians may perform emergency patient lookup.")
+        norm_q = normalize_name(q)
+        digits = "".join(c for c in q if c.isdecimal())
+        with database.connect() as connection:
+            clauses = []
+            values: list[str] = []
+            name_or_phone = ["instr(p.normalized_name, ?) > 0"]
+            values.append(norm_q)
+            if len(digits) >= 4:
+                name_or_phone.append("instr(p.normalized_phone, ?) > 0")
+                values.append(digits)
+            clauses.append("(" + " OR ".join(name_or_phone) + ")")
+            if dob is not None:
+                clauses.append("p.dob = ?")
+                values.append(dob.isoformat())
+            rows = connection.execute(
+                "SELECT p.*, f.name AS issuer_facility FROM patients p "
+                "JOIN facilities f ON f.facility_id = p.enrollment_facility_id "
+                "WHERE " + " AND ".join(clauses) + " ORDER BY p.enrolled_at DESC LIMIT 10",
+                tuple(values),
+            ).fetchall()
+            today = datetime.fromtimestamp(clock(), UTC).date()
+            candidates = []
+            for row in rows:
+                p_dob = date.fromisoformat(row["dob"])
+                age = today.year - p_dob.year - ((today.month, today.day) < (p_dob.month, p_dob.day))
+                band = "0–17" if age < 18 else "18–39" if age < 40 else "40–64" if age < 65 else "65+"
+                keys = row.keys()
+                candidates.append(
+                    EmergencySearchCandidate(
+                        patient_id=row["patient_id"],
+                        masked_id="ILR-****" + row["patient_id"][-4:],
+                        name=row["name"],
+                        age_band=band,
+                        issuer_facility=row["issuer_facility"],
+                        face_photo_data=row["face_photo_data"] if "face_photo_data" in keys else None,
+                    )
+                )
+            audit(connection, staff, "EMERGENCY_PATIENT_SEARCH", staff.facility_id, int(clock()))
+            return candidates
 
     @router.get("/patients/{patient_id}", response_model=PatientResponse)
     def get_patient(patient_id: str, staff: Staff = Depends(current_staff)):
